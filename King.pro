@@ -9,11 +9,13 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    characterCPP/character.cpp \
     gameengineCPP/gameengine.cpp \
     main.cpp \
     mainwindow.cpp \
     otherCPP/map.cpp \
     otherCPP/other.cpp \
+    playerCPP/player.cpp \
     sceneCPP/scene.cpp \
     sceneCPP/sceneplay.cpp
 
@@ -25,6 +27,7 @@ HEADERS += \
     mainwindow.h \
     otherH/map.h \
     otherH/other.h \
+    playerH/player.h \
     sceneH/scene.h \
     sceneH/scenePlay.h
 

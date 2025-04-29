@@ -42,8 +42,8 @@ enum class FacingDirection {
 class Character : public QGraphicsItem {
 public:
     enum { Type = UserType + 1};//1-character;
-    Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent = nullptr);
-    ~Character() override;
+    Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent);
+    virtual ~Character() override;
 
     // QGraphicsItem overrides
     QRectF boundingRect() const override;
@@ -53,6 +53,7 @@ public:
     void update();
 
     // Actions
+    void normal();
     void moveForward();
     void moveBackward();
     void jump();
