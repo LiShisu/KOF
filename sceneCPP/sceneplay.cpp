@@ -1,8 +1,8 @@
 #include "sceneH/scenePlay.h"
 
-ScenePlay::ScenePlay(QObject *parent){
+ScenePlay::ScenePlay(QString mapName,QObject *parent) : Scene(parent){
     setSound("qrc:/audio/music.mp3");
-    setMap(":/images/hongkong.gif");
+    setMap(":/images/"+mapName+".gif");
 
     setSceneRect(0, 0, 900, 600);
 }

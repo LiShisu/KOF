@@ -1,7 +1,7 @@
 #include "../characterH/character.h"
 #include <QPainter>
 
-Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
+Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent):QGraphicsItem(parent)
 {
     health=speed=attackPower=0;
     name=" ";

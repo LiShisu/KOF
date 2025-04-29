@@ -11,6 +11,7 @@ Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     timer->start(33);
     //设置图形场景中的项目索引方式为不设置索引
     setItemIndexMethod(QGraphicsScene::NoIndex);
+    connect(timer, &QTimer::timeout, this, &Scene::advance);
 }
 
 Scene::~Scene(){
@@ -32,8 +33,16 @@ void Scene::setMap(QString url){
 
     //if (map != nullptr)
     delete map;
-    map = new QPixmap(url);
-    setBackgroundBrush(*map);
+    map = new QMovie(url);
+    map->start();
+}
+
+void Scene::advance(){
+    QImage temp = map->currentImage();
+    QTransform transform;
+    transform.scale(1.125, 1.4);
+    temp = temp.transformed(transform);
+    setBackgroundBrush(temp);
 }
 
 void Scene::setSound(QString url){

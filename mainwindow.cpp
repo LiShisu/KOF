@@ -6,7 +6,7 @@
 #include <QTime>
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
-    scene=new ScenePlay(this);
+    scene=new ScenePlay("hongkong",this);
     view = new QGraphicsView(scene, this);
     view->resize(902, 602);
     view->setRenderHint(QPainter::Antialiasing);

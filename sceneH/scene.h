@@ -1,9 +1,10 @@
 #ifndef SCENE_H
 #define SCENE_H
 #include <QGraphicsScene>
-#include<QMediaPlayer>
+#include <QMediaPlayer>
 #include <QAudioOutput>
 #include<QTimer>
+#include<QMovie>
 class Scene:public QGraphicsScene
 {
     Q_OBJECT
@@ -12,8 +13,9 @@ public:
     virtual ~Scene();
     void setMap(QString url);
     void setSound(QString url);
+    void advance();
 protected:
-    QPixmap *map;
+    QMovie *map;
     QMediaPlayer *sound;
     QAudioOutput *audioOutput;
     QTimer *timer;

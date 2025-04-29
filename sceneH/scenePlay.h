@@ -8,7 +8,7 @@
 class ScenePlay:public Scene{
     Q_OBJECT
 public:
-     ScenePlay( QObject *parent = nullptr);//QString map,
+     ScenePlay(QString map, QObject *parent = nullptr);//QString map,
 };
 
 #endif // SCENEPLAY_H
