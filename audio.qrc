@@ -1,1 +1,5 @@
-<RCC/>
+<RCC>
+    <qresource prefix="/">
+        <file>audio/music.mp3</file>
+    </qresource>
+</RCC>

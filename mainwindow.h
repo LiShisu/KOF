@@ -2,22 +2,23 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class MainWindow;
-}
-QT_END_NAMESPACE
+#include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#include <QTimer>
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
-    ~MainWindow();
-
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override;
+public slots:
+    void changeScene(QString map);
 private:
-    Ui::MainWindow *ui;
+    QGraphicsScene *scene;
+    QGraphicsView *view;
 };
 #endif // MAINWINDOW_H
