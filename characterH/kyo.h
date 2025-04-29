@@ -9,7 +9,6 @@ public:
 
 protected:
     void loadAnimations() override;
-    void specialMove(int moveId) override;
 };
 
 #endif // KYO_H

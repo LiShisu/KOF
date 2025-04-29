@@ -60,7 +60,6 @@ public:
     void standUp();
     void punch();
     void kick();
-    virtual void specialMove(int moveId);
     void takeDamage(int damage);
     void defeat();
     void victory();

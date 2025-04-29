@@ -9,6 +9,5 @@ public:
 
 protected:
     void loadAnimations() override;
-    void specialMove(int moveId) override;
 };
 #endif // LORI_H

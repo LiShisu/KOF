@@ -1,11 +1,26 @@
 #include "../characterH/character.h"
+#include "qgraphicsscene.h"
 #include <QPainter>
 
-Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent):QGraphicsItem(parent)
+Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
+    :  QGraphicsItem(parent), name(name), health(health), maxHealth(health),
+    speed(speed), attackPower(attackPower), facingDirection(FacingDirection::RIGHT),
+    currentState(AnimationState::IDLE), isJumping(false), isCrouching(false),
+    isAttacking(false), isOnGround(true), currentFrame(0)
 {
-    health=speed=attackPower=0;
-    name=" ";
+    animationTimer.setInterval(100);
+    QEventLoop::connect(&animationTimer, &QTimer::timeout, [this](){
+        currentFrame = (currentFrame + 1) % animations[currentState]->frameCount();
+        update();
+    });
+    animationTimer.start();
+
+    // 初始化物理属性
+    velocity = QPointF(0, 0);
 }
+
+
+
 
 Character::~Character()
 {
@@ -13,8 +28,12 @@ Character::~Character()
      * 编写清理资源的代码
      * 比如释放动态奉陪的内存，关闭文件句柄，接触信号与槽的连接等
      * */
+    qDeleteAll(animations);
 
 }
+
+
+
 
 QRectF Character:: boundingRect() const
 {
@@ -25,10 +44,122 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 {
     Q_UNUSED(option)
     Q_UNUSED(widget)
-    painter->drawImage(boundingRect(),movie->currentImage());
-}
+    // 获取当前动画的帧并绘制
+    QMovie* currentMovie = animations[currentState];
+    if (!currentMovie) return;
 
+    QPixmap frame = currentMovie->currentPixmap().scaled(100, 150, Qt::KeepAspectRatio);
+    if (facingDirection == FacingDirection::LEFT) {
+        frame = frame.transformed(QTransform().scale(-1, 1)); // 水平翻转
+    }
+    painter->drawPixmap(0, 0, frame);
+}
+int Character::type() const{
+    return Type;
+}
 void Character::update()
 {
+    advancePosition();
+}
+void Character::moveForward()
+{
+    velocity.setX(speed);
+    if(!isJumping&&!isCrouching)
+    {
+        changeAnimationState(AnimationState::WALK_FORWARD);
+    }
+}
+void Character::moveBackward()
+{
+    velocity.setX(-speed);
+    if(!isJumping&&!isCrouching){
+        changeAnimationState(AnimationState::WALK_BACKWARD);
+    }
+}
+void Character::jump(){
+    if(isOnGround){
+        velocity.setY(-speed);
+        isJumping=true;
+        isOnGround=false;
+        changeAnimationState(AnimationState::JUMP);
+    }
+}
+void Character::crouch(){
+    if(!isJumping){
+        changeAnimationState(AnimationState::CROUCH);
+    }
+}
+void Character::standUp(){
+    isCrouching=false;
+    changeAnimationState(AnimationState::IDLE);
+}
+void Character::punch(){
+    if(!isAttacking){
+        isAttacking=true;
+        changeAnimationState(AnimationState::PUNCH);
+        QTimer::singleShot(animations[AnimationState::PUNCH]->frameCount() * 100, [this](){
+            isAttacking = false;
+            changeAnimationState(AnimationState::IDLE);
+        });
+    }
+}
+void Character::kick(){
+    if(!isAttacking){
+        isAttacking=true;
+        changeAnimationState(AnimationState::KICK);
+        QTimer::singleShot(animations[AnimationState::KICK]->frameCount() * 100, [this](){
+            isAttacking = false;
+            changeAnimationState(AnimationState::IDLE);
+        });
+    }
+}
+void Character::takeDamage(int damage){
+    health=qMax(0,health-damage);
+    changeAnimationState(AnimationState::HURT);
+    if(health<=0)
+    {
+        defeat();
+    }
+}
+void Character::victory(){
+    changeAnimationState(AnimationState::VICTORY);
+}
+void Character::defeat(){
+    changeAnimationState(AnimationState::DEFEAT);
+}
+void Character::changeAnimationState(AnimationState newState) {
+    if (currentState == newState) return;
 
+    if (animations.contains(currentState)) {
+        animations[currentState]->stop();
+    }
+
+    currentState = newState;
+
+    if (animations.contains(currentState)) {
+        animations[currentState]->start();
+    }
+}
+void Character::advancePosition() {
+    setPos(x() + velocity.x(), y());
+
+    velocity.setY(velocity.y() + 0.5);
+    setPos(x(), y() + velocity.y());
+
+    if (y() + boundingRect().height() > scene()->height()) {
+        setY(scene()->height() - boundingRect().height());
+        velocity.setY(0);
+        isOnGround = true;
+        isJumping = false;
+        if (currentState == AnimationState::JUMP) {
+            changeAnimationState(AnimationState::IDLE);
+        }
+
+        // 边界检测
+        if (x() < 0) {
+            setX(0);
+        } else if (x() + boundingRect().width() > scene()->width()) {
+            setX(scene()->width() - boundingRect().width());
+        }
+    }
 }
