@@ -3,8 +3,9 @@
 #include <QGraphicsScene>
 #include <QMediaPlayer>
 #include <QAudioOutput>
-#include<QTimer>
-#include<QMovie>
+#include <QTimer>
+#include <QMovie>
+#include "playerH/player.h"
 class Scene:public QGraphicsScene
 {
     Q_OBJECT
@@ -14,11 +15,15 @@ public:
     void setMap(QString url);
     void setSound(QString url);
     void advance();
+    void setPlayer1(QString name);
+    void setPlayer2(QString name);
 protected:
     QMovie *map;
     QMediaPlayer *sound;
     QAudioOutput *audioOutput;
     QTimer *timer;
+    Player* player1;
+    Player* player2;
 };
 
 #endif // SCENE_H

@@ -3,12 +3,11 @@
 
 #include "character.h"
 
-class Iori : public Character {
+class Lori : public Character {
 public:
-    Iori(QGraphicsItem *parent = nullptr);
+    Lori(QGraphicsItem *parent = nullptr);
 
 protected:
     void loadAnimations() override;
-    void specialMove(int moveId) override;
 };
 #endif // LORI_H

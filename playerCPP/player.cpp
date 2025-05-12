@@ -1,9 +1,12 @@
 #include "playerH/player.h"
 #include <QKeyEvent>
 #include <QTimer>
+#include "characterH/kyo.h"
+#include "characterH/lori.h"
 
 Player::Player(Character* character,QGraphicsItem *parent):QGraphicsObject(parent){
     this->character=character;
+    character->setParentItem(this);
 
     // 定义键集合数组
     const QList<int> keys = {
@@ -38,8 +41,31 @@ Player::~Player(){
     delete character;
 }
 
+Character* Player::selectCharacter(QString name){
+    if (name == "kyo")
+        return new Kyo;
+    else if (name == "lori")
+        return new Lori;
+    else return nullptr;
+}
+
 int Player::type() const{
     return Type;
+}
+
+QRectF Player::boundingRect() const {
+    return character->boundingRect();
+}
+
+void Player::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget){
+    Q_UNUSED(painter)
+    Q_UNUSED(option)
+    Q_UNUSED(widget)
+}
+
+void Player::advance(int phase){
+    if (phase == 0) return;
+
 }
 
 void Player::keyPressEvent(QKeyEvent* event){
@@ -64,12 +90,20 @@ void Player::keyReleaseEvent(QKeyEvent* event){
     QGraphicsObject::keyReleaseEvent(event);
     int key = event->key();
     switch(key){
+    case Qt::Key_W:
+        break;
+    case Qt::Key_S:
+        character->standUp();
+        break;
+    }
+}
+
+void Player::singlePress(int key){
+    switch(key){
     case Qt::Key_A:
-        character->setX(character->x()-10);
         character->moveBackward();
         break;
     case Qt::Key_D:
-        character->setX(character->x()+10);
         character->moveForward();
         break;
     case Qt::Key_W:
@@ -87,31 +121,18 @@ void Player::keyReleaseEvent(QKeyEvent* event){
     }
 }
 
-void Player::singlePress(int key){
+void Player::doublePress(int key){
     switch(key){
-    case Qt::Key_W:
-        break;
-    case Qt::Key_S:
-        character->standUp();
-        break;
     case Qt::Key_A:
-    case Qt::Key_D:
-    case Qt::Key_U:
-    case Qt::Key_I:
-        character->normal();
+        character->fastMove();
         break;
     }
 }
 
-void Player::doublePress(int key){
-    switch(key){
-    case Qt::Key_A:
-        character->setX(character->x()-10);
-        character->specialMove(1);
-        break;
-    case Qt::Key_D:
-        character->setX(character->x()+10);
-        character->specialMove(2);
-        break;
-    }
+void Player::attack(Player *other){
+    other->character->takeDamage(character->attackPower);
+}
+
+void Player::hurt(Player *other){
+    character->takeDamage(other->character->attackPower);
 }

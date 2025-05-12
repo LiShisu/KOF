@@ -22,6 +22,7 @@ enum class AnimationState {
     IDLE,
     WALK_FORWARD,
     WALK_BACKWARD,
+    WALK_FAST,
     JUMP,
     CROUCH,
     PUNCH,
@@ -48,12 +49,13 @@ public:
     // QGraphicsItem overrides
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+    void advance(int phase) override;
 
     // Game loop update
-    void update();
+    //void update();
 
     // Actions
-    void normal();
+    //void normal();
     void moveForward();
     void moveBackward();
     void jump();
@@ -61,29 +63,32 @@ public:
     void standUp();
     void punch();
     void kick();
-    virtual void specialMove(int moveId);
     void takeDamage(int damage);
+    void fastMove();
     void defeat();
     void victory();
 
     // Getters/Setters
     QString getName() const { return name; }
     int getHealth() const { return health; }
+    //int getAttackPower() const { return attackPower; }
     bool isAlive() const { return health > 0; }
     FacingDirection getFacingDirection() const { return facingDirection; }
     void setFacingDirection(FacingDirection direction) { facingDirection = direction; }
 
     int type() const override;
+
+    bool isAttacking;
+    bool isJumping;
+    bool isCrouching;
+    int attackPower;
 protected:
     // Character properties
     QString name;
     int health;
     int maxHealth;
     int speed;
-    int attackPower;
-    bool isJumping;
-    bool isCrouching;
-    bool isAttacking;
+
     FacingDirection facingDirection;
     AnimationState currentState;
 
@@ -92,10 +97,10 @@ protected:
     // Animation system,哈希表键位角色动画状态，值为gif动图
     QHash<AnimationState, QMovie*> animations;
     int currentFrame;
-    QTimer animationTimer;
+    //QTimer* animationTimer;
 
     // Physics
-    QPointF velocity;
+    QPointF velocity;//位置
     bool isOnGround;
 
     // Load character specific animations

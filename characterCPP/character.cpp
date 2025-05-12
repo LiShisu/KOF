@@ -4,34 +4,36 @@
 
 Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
     :  QGraphicsItem(parent), name(name), health(health), maxHealth(health),
-    speed(speed), attackPower(attackPower), facingDirection(FacingDirection::RIGHT),
-    currentState(AnimationState::IDLE), isJumping(false), isCrouching(false),
-    isAttacking(false), isOnGround(true), currentFrame(0)
+    speed(speed), attackPower(attackPower), isJumping(false), isCrouching(false),
+    isAttacking(false), currentFrame(0)
 {
-    animationTimer.setInterval(100);
-    QEventLoop::connect(&animationTimer, &QTimer::timeout, [this](){
+    currentState = AnimationState::IDLE;
+    facingDirection = FacingDirection::RIGHT;
+    isOnGround = true;
+    //animationTimer->setInterval(100);
+    /*
+    connect(animationTimer, &QTimer::timeout, this,[this](){
         currentFrame = (currentFrame + 1) % animations[currentState]->frameCount();
         update();
     });
-    animationTimer.start();
+*/
+    //animationTimer->start();
 
     // 初始化物理属性
     velocity = QPointF(0, 0);
 }
 
-
 Character::~Character()
 {
+    //delete animationTimer;
     /*
      * 编写清理资源的代码
      * 比如释放动态奉陪的内存，关闭文件句柄，接触信号与槽的连接等
      * */
     qDeleteAll(animations);
+    animations.clear();
 
 }
-
-
-
 
 QRectF Character:: boundingRect() const
 {
@@ -55,28 +57,36 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 int Character::type() const{
     return Type;
 }
-void Character::update()
+void Character::advance(int phase)
 {
+    if (phase == 0) return;
     advancePosition();
 }
 void Character::moveForward()
 {
-    velocity.setX(speed);
+    velocity.setX(x()+speed);
     if(!isJumping&&!isCrouching)
     {
         changeAnimationState(AnimationState::WALK_FORWARD);
     }
 }
+void Character::fastMove(){
+    velocity.setX(x()+speed*2);
+    if(!isJumping&&!isCrouching)
+    {
+        changeAnimationState(AnimationState::WALK_FAST);
+    }
+}
 void Character::moveBackward()
 {
-    velocity.setX(-speed);
+    velocity.setX(x()-speed);
     if(!isJumping&&!isCrouching){
         changeAnimationState(AnimationState::WALK_BACKWARD);
     }
 }
 void Character::jump(){
     if(isOnGround){
-        velocity.setY(-speed);
+        velocity.setY(y()-speed);
         isJumping=true;
         isOnGround=false;
         changeAnimationState(AnimationState::JUMP);
@@ -139,10 +149,11 @@ void Character::changeAnimationState(AnimationState newState) {
     }
 }
 void Character::advancePosition() {
-    setPos(x() + velocity.x(), y());
+    setPos(velocity.x(), velocity.y());
+    //setPos(x() + velocity.x(), y());
 
-    velocity.setY(velocity.y() + 0.5);
-    setPos(x(), y() + velocity.y());
+    //velocity.setY(velocity.y() + 0.5);
+    //setPos(x(), y() + velocity.y());
 
     if (y() + boundingRect().height() > scene()->height()) {
         setY(scene()->height() - boundingRect().height());

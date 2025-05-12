@@ -1,4 +1,4 @@
-#include"sceneH/scene.h"
+#include "sceneH/scene.h"
 
 Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     sound = new QMediaPlayer;
@@ -6,6 +6,7 @@ Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     sound->setAudioOutput(audioOutput);
     audioOutput->setVolume(1.0);
     map=nullptr;
+    player1=player2=nullptr;
     timer = new QTimer;
     //每隔33毫秒，也就是一帧触发一次相关事件，可用于场景更新或动画帧切换
     timer->start(33);
@@ -20,11 +21,15 @@ Scene::~Scene(){
     delete audioOutput;
     delete timer;
     delete map;
+    delete player1;
+    delete player2;
 
     sound = nullptr;
     audioOutput = nullptr;
     timer = nullptr;
     map = nullptr;
+    player1 = nullptr;
+    player2 = nullptr;
 
     clear();  // QGraphicsScene::clear() 会删除所有子项
 }
@@ -51,4 +56,18 @@ void Scene::setSound(QString url){
     sound->setSource(QUrl(url));
     sound->play();
 
+}
+
+void Scene::setPlayer1(QString name){
+    delete player1;
+    player1 = new Player(Player::selectCharacter(name));
+    player1->setPos(100,500);
+    addItem(player1);
+}
+
+void Scene::setPlayer2(QString name){
+    delete player2;
+    player2 = new Player(Player::selectCharacter(name));
+    player2->setPos(800,500);
+    addItem(player2);
 }
