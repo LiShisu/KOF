@@ -3,9 +3,9 @@
 #include <QPainter>
 
 Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
-    :  QGraphicsItem(parent), name(name), health(health), maxHealth(health),
-    speed(speed), attackPower(attackPower), isJumping(false), isCrouching(false),
-    isAttacking(false), currentFrame(0)
+    :  QGraphicsItem(parent), isAttacking(false), isJumping(false), isCrouching(false),
+    attackPower(attackPower), name(name), health(health), maxHealth(health),
+    speed(speed), currentFrame(0)
 {
     currentState = AnimationState::IDLE;
     facingDirection = FacingDirection::RIGHT;
@@ -21,6 +21,7 @@ Character::Character(QString name, int health, int speed, int attackPower, QGrap
 
     // 初始化物理属性
     velocity = QPointF(0, 0);
+    movie = nullptr;
 }
 
 Character::~Character()
@@ -30,14 +31,18 @@ Character::~Character()
      * 编写清理资源的代码
      * 比如释放动态奉陪的内存，关闭文件句柄，接触信号与槽的连接等
      * */
+    //delete movie;
     qDeleteAll(animations);
+    //for (auto it=animations.begin();it!=animations.end();++it){
+        //delete it.value();
+    //}
     animations.clear();
 
 }
 
 QRectF Character:: boundingRect() const
 {
-    return QRectF(-35, -35, 70, 70);
+    return QRectF(0, 0, 70, 150);
 }
 
 void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
@@ -45,14 +50,14 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     Q_UNUSED(option)
     Q_UNUSED(widget)
     // 获取当前动画的帧并绘制
-    QMovie* currentMovie = animations[currentState];
-    if (!currentMovie) return;
+    if (movie == nullptr) return;
+    QPixmap cur = movie->currentPixmap();
 
-    QPixmap frame = currentMovie->currentPixmap().scaled(100, 150, Qt::KeepAspectRatio);
+    //QPixmap frame = currentMovie->currentPixmap().scaled(100, 150, Qt::KeepAspectRatio);
     if (facingDirection == FacingDirection::LEFT) {
-        frame = frame.transformed(QTransform().scale(-1, 1)); // 水平翻转
+        cur = cur.transformed(QTransform().scale(-1, 1)); // 水平翻转
     }
-    painter->drawPixmap(0, 0, frame);
+    painter->drawPixmap(QRect(0, 0, 70, 150), cur);
 }
 int Character::type() const{
     return Type;
@@ -61,6 +66,7 @@ void Character::advance(int phase)
 {
     if (phase == 0) return;
     advancePosition();
+    update();
 }
 void Character::moveForward()
 {
@@ -82,6 +88,12 @@ void Character::moveBackward()
     velocity.setX(x()-speed);
     if(!isJumping&&!isCrouching){
         changeAnimationState(AnimationState::WALK_BACKWARD);
+    }
+}
+void Character::dodge(){
+    if(!isJumping&&!isCrouching)
+    {
+        changeAnimationState(AnimationState::DODGE);
     }
 }
 void Character::jump(){
@@ -121,6 +133,9 @@ void Character::kick(){
         });
     }
 }
+void Character::special(){
+    changeAnimationState(AnimationState::SPECIAL);
+}
 void Character::takeDamage(int damage){
     health=qMax(0,health-damage);
     changeAnimationState(AnimationState::HURT);
@@ -138,14 +153,13 @@ void Character::defeat(){
 void Character::changeAnimationState(AnimationState newState) {
     if (currentState == newState) return;
 
-    if (animations.contains(currentState)) {
-        animations[currentState]->stop();
-    }
+    movie->stop();
 
     currentState = newState;
 
     if (animations.contains(currentState)) {
-        animations[currentState]->start();
+        movie = animations[currentState];
+        movie->start();
     }
 }
 void Character::advancePosition() {

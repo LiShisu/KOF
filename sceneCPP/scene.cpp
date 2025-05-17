@@ -61,13 +61,13 @@ void Scene::setSound(QString url){
 void Scene::setPlayer1(QString name){
     delete player1;
     player1 = new Player(Player::selectCharacter(name));
-    player1->setPos(100,500);
+    player1->setPos(100,400);
     addItem(player1);
 }
 
 void Scene::setPlayer2(QString name){
     delete player2;
     player2 = new Player(Player::selectCharacter(name));
-    player2->setPos(800,500);
+    player2->setPos(800,400);
     addItem(player2);
 }

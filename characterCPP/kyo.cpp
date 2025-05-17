@@ -4,16 +4,25 @@ Kyo::Kyo(QGraphicsItem* parent)
     : Character("Kyo",90,9,15,parent)
 {
     loadAnimations();
+    movie = animations[currentState];
+    movie->start();
 }
+
 void Kyo::loadAnimations()
 {
-     animations[AnimationState::IDLE] = new QMovie(":/images/character1.gif");
-     animations[AnimationState::WALK_FORWARD] = new QMovie(":/images/character1.d.gif");
-     animations[AnimationState::WALK_BACKWARD] = new QMovie(":/images/character1.a.gif");
-     animations[AnimationState::PUNCH] = new QMovie(":/images/character1.j.gif");
-     animations[AnimationState::CROUCH] = new QMovie(":/images/character1.k.gif");
-     animations[AnimationState::JUMP] = new QMovie(":/images/character1.s.gif");
-     animations[AnimationState::HURT] = new QMovie(":/images/character1.c.gif");
-     animations[AnimationState::KICK] = new QMovie(":/images/character1.l.gif");
+     animations[AnimationState::IDLE] = new QMovie(":/images/Kyo_idle.gif");
+     animations[AnimationState::WALK_FORWARD] = new QMovie(":/images/Kyo_walkforward.gif");
+     animations[AnimationState::WALK_BACKWARD] = new QMovie(":/images/Kyo_walkbackward.gif");
+     animations[AnimationState::WALK_FAST] = new QMovie(":/images/Kyo_walkfast.gif");
+     //animations[AnimationState::WALK_BFAST] = new QMovie(":/images/Kyo_walkfast.gif");
+     animations[AnimationState::PUNCH] = new QMovie(":/images/Kyo_punch.gif");
+     animations[AnimationState::CROUCH] = new QMovie(":/images/Kyo_crouch.gif");
+     animations[AnimationState::DODGE] = new QMovie(":/images/Kyo_dodge.gif");
+     animations[AnimationState::JUMP] = new QMovie(":/images/Kyo_jump.gif");
+     animations[AnimationState::HURT] = new QMovie(":/images/Kyo_hurt.gif");
+     animations[AnimationState::KICK] = new QMovie(":/images/Kyo_kick.gif");
+     animations[AnimationState::SPECIAL] = new QMovie(":/images/Kyo_special.gif");
+     animations[AnimationState::DEFEAT] = new QMovie(":/images/Kyo_hurt.gif");
+     animations[AnimationState::VICTORY] = new QMovie(":/images/Kyo_idle.gif");
 }
 

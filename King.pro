@@ -12,7 +12,6 @@ SOURCES += \
     characterCPP/character.cpp \
     characterCPP/kyo.cpp \
     characterCPP/lori.cpp \
-    gameengineCPP/gameengine.cpp \
     main.cpp \
     mainwindow.cpp \
     otherCPP/map.cpp \

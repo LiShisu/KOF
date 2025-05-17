@@ -1,27 +1,29 @@
 <RCC>
     <qresource prefix="/">
         <file>images/hongkong.gif</file>
-        <file>images/character1.a.gif</file>
-        <file>images/character1.d.gif</file>
-        <file>images/character1.gif</file>
-        <file>images/character1.j.gif</file>
-        <file>images/character1.k.gif</file>
-        <file>images/character2.a.gif</file>
-        <file>images/character2.d.gif</file>
-        <file>images/character2.gif</file>
-        <file>images/character2.j.gif</file>
-        <file>images/character2.k.gif</file>
-        <file>images/character3.a.gif</file>
-        <file>images/character3.d.gif</file>
-        <file>images/character3.gif</file>
-        <file>images/character3.j.gif</file>
-        <file>images/character3.k.gif</file>
-        <file>images/character2.s.gif</file>
-        <file>images/character.c.gif</file>
-        <file>images/character.l.gif</file>
-        <file>images/character1.s.gif</file>
-        <file>images/character2 .v.gif</file>
-        <file>images/character2.c.gif</file>
-        <file>images/character2.l.gif</file>
+        <file>images/scene1.png</file>
+        <file>images/scene2.gif</file>
+        <file>images/Kyo_crouch.gif</file>
+        <file>images/Kyo_dodge.gif</file>
+        <file>images/Kyo_hurt.gif</file>
+        <file>images/Kyo_idle.gif</file>
+        <file>images/Kyo_jump.gif</file>
+        <file>images/Kyo_kick.gif</file>
+        <file>images/Kyo_punch.gif</file>
+        <file>images/Kyo_special.gif</file>
+        <file>images/Kyo_walkbackward.gif</file>
+        <file>images/Kyo_walkfast.gif</file>
+        <file>images/Kyo_walkforward.gif</file>
+        <file>images/Lori_crouch.gif</file>
+        <file>images/Lori_dodge.gif</file>
+        <file>images/Lori_hurt.gif</file>
+        <file>images/Lori_idle.gif</file>
+        <file>images/Lori_jump.gif</file>
+        <file>images/Lori_special.gif</file>
+        <file>images/Lori_walkbackward.gif</file>
+        <file>images/Lori_walkfast.gif</file>
+        <file>images/Lori_walkforward.gif</file>
+        <file>images/Lori_punch.gif</file>
+        <file>images/Lori_kick.gif</file>
     </qresource>
 </RCC>

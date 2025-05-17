@@ -23,6 +23,8 @@ enum class AnimationState {
     WALK_FORWARD,
     WALK_BACKWARD,
     WALK_FAST,
+    //WALK_BFAST,
+    DODGE,//闪避
     JUMP,
     CROUCH,
     PUNCH,
@@ -58,13 +60,16 @@ public:
     //void normal();
     void moveForward();
     void moveBackward();
+    void fastMove();
+    void dodge();
     void jump();
     void crouch();
     void standUp();
     void punch();
     void kick();
+    void special();
     void takeDamage(int damage);
-    void fastMove();
+
     void defeat();
     void victory();
 
@@ -95,7 +100,7 @@ protected:
     QMovie* movie;
 
     // Animation system,哈希表键位角色动画状态，值为gif动图
-    QHash<AnimationState, QMovie*> animations;
+    QMap<AnimationState, QMovie*> animations;
     int currentFrame;
     //QTimer* animationTimer;
 

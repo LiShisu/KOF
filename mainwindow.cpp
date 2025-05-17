@@ -1,5 +1,4 @@
 #include "mainwindow.h"
-#include "characterH/kyo.h"
 #include "sceneH/scenePlay.h"
 
 #include <QMediaPlayer>
@@ -15,9 +14,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
 
     view->show();
-    Kyo *player1 = new Kyo();
-    player1->setPos(200, 500);
-    scene->addItem(player1);
 }
 
 MainWindow::~MainWindow()

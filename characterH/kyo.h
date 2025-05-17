@@ -6,6 +6,7 @@
 class Kyo : public Character {
 public:
     Kyo(QGraphicsItem *parent = nullptr);
+    //void initialize();
 
 protected:
     void loadAnimations() override;
