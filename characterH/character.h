@@ -72,6 +72,8 @@ public:
 
     void defeat();
     void victory();
+    // Handle collisions
+    virtual void advancePosition();
 
     // Getters/Setters
     QString getName() const { return name; }
@@ -112,7 +114,5 @@ protected:
     virtual void loadAnimations() = 0;
     void changeAnimationState(AnimationState newState);
 
-    // Handle collisions
-    virtual void advancePosition();
 };
 #endif // CHARACTER_H

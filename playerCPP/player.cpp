@@ -20,6 +20,9 @@ Player::Player(Character* character,QGraphicsItem *parent):QGraphicsObject(paren
         m_keyPressTimes.insert(key, -1);
     }
 
+    setFlag(QGraphicsItem::ItemIsFocusable);// 允许通过点击或Tab获取焦点[2,6](@ref)
+    setFocus();                       // 主动请求焦点[4](@ref)
+
     /*
     QTimer* m_cleanTimer = new QTimer;
     connect(m_cleanTimer, &QTimer::timeout,this, [this]() {
@@ -65,16 +68,20 @@ void Player::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QW
 
 void Player::advance(int phase){
     if (phase == 0) return;
-
+    character->advancePosition();
 }
 
 void Player::keyPressEvent(QKeyEvent* event){
-    QGraphicsObject::keyPressEvent(event);
+    qDebug()<<"pressKey";
     int key = event->key();
     qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
     if (m_keyPressTimes.contains(key)) {
 
-        if (m_keyPressTimes.value(key) == -1) return;
+        if (m_keyPressTimes.value(key) == -1) {
+            m_keyPressTimes[key] = currentTime; // 更新最新按键时间
+            singlePress(key);
+            return;
+        }
 
         qint64 lastPressTime = m_keyPressTimes.value(key);
         if (currentTime - lastPressTime < DOUBLE_PRESS_THRESHOLD) {
@@ -83,11 +90,12 @@ void Player::keyPressEvent(QKeyEvent* event){
             singlePress(key);
         }
         m_keyPressTimes[key] = currentTime; // 更新最新按键时间
+
+        event->accept();
     }
 }
 
 void Player::keyReleaseEvent(QKeyEvent* event){
-    QGraphicsObject::keyReleaseEvent(event);
     int key = event->key();
     switch(key){
     case Qt::Key_W:
@@ -96,12 +104,14 @@ void Player::keyReleaseEvent(QKeyEvent* event){
         character->standUp();
         break;
     }
+    event->accept();
 }
 
 void Player::singlePress(int key){
     switch(key){
     case Qt::Key_A:
         character->moveBackward();
+        qDebug()<<"A";
         break;
     case Qt::Key_D:
         character->moveForward();

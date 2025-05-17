@@ -43,3 +43,6 @@ RESOURCES += \
     audio.qrc \
     fonts.qrc \
     images.qrc
+
+RC_ICONS += \
+    logo.ico

@@ -57,7 +57,10 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     if (facingDirection == FacingDirection::LEFT) {
         cur = cur.transformed(QTransform().scale(-1, 1)); // 水平翻转
     }
-    painter->drawPixmap(QRect(0, 0, 70, 150), cur);
+    if (!isJumping)
+        painter->drawPixmap(QRect(0, 0, 70, 150), cur);
+    else
+        painter->drawPixmap(QRect(0, 0, 140, 300), cur);
 }
 int Character::type() const{
     return Type;
@@ -163,7 +166,7 @@ void Character::changeAnimationState(AnimationState newState) {
     }
 }
 void Character::advancePosition() {
-    setPos(velocity.x(), velocity.y());
+    parentItem()->setPos(velocity.x(), velocity.y());
     //setPos(x() + velocity.x(), y());
 
     //velocity.setY(velocity.y() + 0.5);
