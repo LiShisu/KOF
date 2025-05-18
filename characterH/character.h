@@ -73,7 +73,7 @@ public:
     void defeat();
     void victory();
     // Handle collisions
-    virtual void advancePosition();
+    //virtual void advancePosition();
 
     // Getters/Setters
     QString getName() const { return name; }
@@ -89,12 +89,12 @@ public:
     bool isJumping;
     bool isCrouching;
     int attackPower;
+    int speed;
 protected:
     // Character properties
     QString name;
     int health;
     int maxHealth;
-    int speed;
 
     FacingDirection facingDirection;
     AnimationState currentState;
@@ -107,7 +107,7 @@ protected:
     //QTimer* animationTimer;
 
     // Physics
-    QPointF velocity;//位置
+    //QPointF velocity;//位置
     bool isOnGround;
 
     // Load character specific animations

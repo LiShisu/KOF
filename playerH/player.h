@@ -22,8 +22,10 @@ public:
     void doublePress(int key);
     void attack(Player *other);
     void hurt(Player *other);
+    void checkPosition();
 
 private:
+    bool isSingle;
     Character* character;
     QHash<int, qint64> m_keyPressTimes; // 存储按键码及对应时间戳（毫秒）
     const int DOUBLE_PRESS_THRESHOLD = 300; // 两次按键最大间隔（300ms）

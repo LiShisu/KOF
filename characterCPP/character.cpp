@@ -20,7 +20,7 @@ Character::Character(QString name, int health, int speed, int attackPower, QGrap
     //animationTimer->start();
 
     // 初始化物理属性
-    velocity = QPointF(0, 0);
+    //velocity = QPointF(100,400);
     movie = nullptr;
 }
 
@@ -60,7 +60,7 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     if (!isJumping)
         painter->drawPixmap(QRect(0, 0, 70, 150), cur);
     else
-        painter->drawPixmap(QRect(0, 0, 140, 300), cur);
+        painter->drawPixmap(QRect(-70, -150, 140, 300), cur);
 }
 int Character::type() const{
     return Type;
@@ -68,19 +68,17 @@ int Character::type() const{
 void Character::advance(int phase)
 {
     if (phase == 0) return;
-    advancePosition();
+    //advancePosition();
     update();
 }
 void Character::moveForward()
-{
-    velocity.setX(x()+speed);
+{ 
     if(!isJumping&&!isCrouching)
     {
         changeAnimationState(AnimationState::WALK_FORWARD);
     }
 }
 void Character::fastMove(){
-    velocity.setX(x()+speed*2);
     if(!isJumping&&!isCrouching)
     {
         changeAnimationState(AnimationState::WALK_FAST);
@@ -88,7 +86,6 @@ void Character::fastMove(){
 }
 void Character::moveBackward()
 {
-    velocity.setX(x()-speed);
     if(!isJumping&&!isCrouching){
         changeAnimationState(AnimationState::WALK_BACKWARD);
     }
@@ -97,14 +94,24 @@ void Character::dodge(){
     if(!isJumping&&!isCrouching)
     {
         changeAnimationState(AnimationState::DODGE);
+        QTimer::singleShot(animations[AnimationState::DODGE]->frameCount() * 33, [this](){
+            changeAnimationState(AnimationState::IDLE);
+        });
     }
 }
 void Character::jump(){
     if(isOnGround){
-        velocity.setY(y()-speed);
+        //velocity.setY(y()-speed);
         isJumping=true;
         isOnGround=false;
         changeAnimationState(AnimationState::JUMP);
+        speed = 100;
+        QTimer::singleShot(animations[AnimationState::JUMP]->frameCount() * 33, [this](){
+            isJumping = false;
+            isOnGround = true;
+            changeAnimationState(AnimationState::IDLE);
+            speed =10;
+        });
     }
 }
 void Character::crouch(){
@@ -114,13 +121,14 @@ void Character::crouch(){
 }
 void Character::standUp(){
     isCrouching=false;
+    isJumping=false;
     changeAnimationState(AnimationState::IDLE);
 }
 void Character::punch(){
     if(!isAttacking){
         isAttacking=true;
         changeAnimationState(AnimationState::PUNCH);
-        QTimer::singleShot(animations[AnimationState::PUNCH]->frameCount() * 100, [this](){
+        QTimer::singleShot(animations[AnimationState::PUNCH]->frameCount() * 33, [this](){
             isAttacking = false;
             changeAnimationState(AnimationState::IDLE);
         });
@@ -130,7 +138,7 @@ void Character::kick(){
     if(!isAttacking){
         isAttacking=true;
         changeAnimationState(AnimationState::KICK);
-        QTimer::singleShot(animations[AnimationState::KICK]->frameCount() * 100, [this](){
+        QTimer::singleShot(animations[AnimationState::KICK]->frameCount() * 33, [this](){
             isAttacking = false;
             changeAnimationState(AnimationState::IDLE);
         });
@@ -165,6 +173,7 @@ void Character::changeAnimationState(AnimationState newState) {
         movie->start();
     }
 }
+/*
 void Character::advancePosition() {
     parentItem()->setPos(velocity.x(), velocity.y());
     //setPos(x() + velocity.x(), y());
@@ -172,7 +181,8 @@ void Character::advancePosition() {
     //velocity.setY(velocity.y() + 0.5);
     //setPos(x(), y() + velocity.y());
 
-    if (y() + boundingRect().height() > scene()->height()) {
+
+    if (y() > scene()->height()) {
         setY(scene()->height() - boundingRect().height());
         velocity.setY(0);
         isOnGround = true;
@@ -184,8 +194,10 @@ void Character::advancePosition() {
         // 边界检测
         if (x() < 0) {
             setX(0);
-        } else if (x() + boundingRect().width() > scene()->width()) {
+        } else if (x() > scene()->width()) {
             setX(scene()->width() - boundingRect().width());
         }
     }
+
 }
+*/

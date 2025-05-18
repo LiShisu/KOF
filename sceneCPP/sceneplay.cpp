@@ -6,4 +6,6 @@ ScenePlay::ScenePlay(QString mapName,QObject *parent) : Scene(parent){
 
     setSceneRect(0, 0, 900, 600);
     setPlayer1("kyo");
+
+    connect(timer, &QTimer::timeout, this, &QGraphicsScene::advance);
 }

@@ -3,10 +3,12 @@
 #include <QTimer>
 #include "characterH/kyo.h"
 #include "characterH/lori.h"
+#include "qgraphicsscene.h"
 
 Player::Player(Character* character,QGraphicsItem *parent):QGraphicsObject(parent){
     this->character=character;
     character->setParentItem(this);
+    isSingle=false;
 
     // 定义键集合数组
     const QList<int> keys = {
@@ -68,52 +70,60 @@ void Player::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QW
 
 void Player::advance(int phase){
     if (phase == 0) return;
-    character->advancePosition();
+    checkPosition();
 }
 
 void Player::keyPressEvent(QKeyEvent* event){
-    qDebug()<<"pressKey";
+    //qDebug()<<"pressKey";
     int key = event->key();
     qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
-    if (m_keyPressTimes.contains(key)) {
 
-        if (m_keyPressTimes.value(key) == -1) {
-            m_keyPressTimes[key] = currentTime; // 更新最新按键时间
-            singlePress(key);
-            return;
-        }
+    if (!m_keyPressTimes.contains(key)) return;
 
-        qint64 lastPressTime = m_keyPressTimes.value(key);
-        if (currentTime - lastPressTime < DOUBLE_PRESS_THRESHOLD) {
-            doublePress(key); // 触发快速前进/后退
-        }else{
-            singlePress(key);
-        }
+    //character->advancePosition();
+
+    if (m_keyPressTimes.value(key) == -1) {
         m_keyPressTimes[key] = currentTime; // 更新最新按键时间
-
-        event->accept();
+        singlePress(key);
+        return;
     }
+
+    qint64 lastPressTime = m_keyPressTimes.value(key);
+    if (currentTime - lastPressTime < DOUBLE_PRESS_THRESHOLD && !isSingle) {
+        doublePress(key); // 触发快速前进/后退
+    }else{
+        singlePress(key);
+        isSingle = true;
+    }
+    m_keyPressTimes[key] = currentTime; // 更新最新按键时间
+
+    event->accept();
+
 }
 
 void Player::keyReleaseEvent(QKeyEvent* event){
     int key = event->key();
+    qDebug()<<"releaseKey";
     switch(key){
-    case Qt::Key_W:
-        break;
     case Qt::Key_S:
+    case Qt::Key_A:
+    case Qt::Key_D:
         character->standUp();
         break;
     }
+    isSingle = false;
     event->accept();
 }
 
 void Player::singlePress(int key){
     switch(key){
     case Qt::Key_A:
+        setX(x()-character->speed);
         character->moveBackward();
-        qDebug()<<"A";
+        //qDebug()<<"A";
         break;
     case Qt::Key_D:
+        setX(x()+character->speed);
         character->moveForward();
         break;
     case Qt::Key_W:
@@ -133,8 +143,16 @@ void Player::singlePress(int key){
 
 void Player::doublePress(int key){
     switch(key){
-    case Qt::Key_A:
+    case Qt::Key_D:
+        setX(x()+character->speed*2);
         character->fastMove();
+        break;
+    case Qt::Key_A:
+        setX(x()-character->speed*2);
+        character->fastMove();
+        break;
+    case Qt::Key_S:
+        character->crouch();
         break;
     }
 }
@@ -145,4 +163,17 @@ void Player::attack(Player *other){
 
 void Player::hurt(Player *other){
     character->takeDamage(other->character->attackPower);
+}
+
+void Player::checkPosition(){
+    if (y() > scene()->height()) {
+        setY(400);
+
+        // 边界检测
+        if (x() < 0) {
+            setX(100);
+        } else if (x() > scene()->width()) {
+            setX(600);
+        }
+    }
 }
