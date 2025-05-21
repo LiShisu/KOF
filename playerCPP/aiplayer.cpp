@@ -51,3 +51,15 @@ void AIPlayer::updateAI() {
             setX(x() - character->speed), character->moveBackward();
     }
 }
+void AIPlayer::setHealthBar(HealthBar* bar) {
+    healthBar = bar;
+}
+void AIPlayer::takeDamage(int dmg) {
+    if (healthBar) {
+        int newHp = healthBar->getHealth() - dmg;
+        healthBar->setHealth(newHp);
+        if (newHp <= 0) {
+            character->defeat();  // 触发失败动画
+        }
+    }
+}

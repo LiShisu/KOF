@@ -63,12 +63,24 @@ void Scene::setSound(QString url){
 void Scene::setPlayer1(QString name){
     delete player1;
     player1 = new Player(Player::selectCharacter(name));
-    player1->setPos(100,400);
+    player1->setPos(100, 400);
     addItem(player1);
+
+    auto healthBar1 = new HealthBar(100);
+    healthBar1->setPos(50, 20);
+    addItem(healthBar1);
+    player1->setHealthBar(healthBar1);
 }
+
 void Scene::setAIPlayer(QString name) {
     delete player2;
     player2 = new AIPlayer(Player::selectCharacter(name));
     player2->setPos(800, 400);
     addItem(player2);
+
+    auto healthBar2 = new HealthBar(100);
+    healthBar2->setPos(650, 20);
+    addItem(healthBar2);
+    player2->setHealthBar(healthBar2);
 }
+

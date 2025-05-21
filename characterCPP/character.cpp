@@ -173,6 +173,7 @@ void Character::changeAnimationState(AnimationState newState) {
         movie->start();
     }
 }
+
 /*
 void Character::advancePosition() {
     parentItem()->setPos(velocity.x(), velocity.y());

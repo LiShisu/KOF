@@ -69,7 +69,6 @@ public:
     void kick();
     void special();
     void takeDamage(int damage);
-
     void defeat();
     void victory();
     // Handle collisions
@@ -82,6 +81,8 @@ public:
     bool isAlive() const { return health > 0; }
     FacingDirection getFacingDirection() const { return facingDirection; }
     void setFacingDirection(FacingDirection direction) { facingDirection = direction; }
+    bool isAttackingNow() const { return isAttacking; }
+    int getAttackPower() const { return attackPower; }
 
     int type() const override;
 

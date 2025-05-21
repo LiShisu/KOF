@@ -14,6 +14,7 @@ SOURCES += \
     characterCPP/lori.cpp \
     main.cpp \
     mainwindow.cpp \
+    otherCPP/healthbar.cpp \
     otherCPP/map.cpp \
     otherCPP/other.cpp \
     playerCPP/aiplayer.cpp \
@@ -27,6 +28,7 @@ HEADERS += \
     characterH/lori.h \
     # gameengineH/gameengine.h \
     mainwindow.h \
+    otherH/healthbar.h \
     otherH/map.h \
     otherH/other.h \
     playerH/aiplayer.h \

@@ -177,3 +177,16 @@ void Player::checkPosition(){
         }
     }
 }
+void Player::setHealthBar(HealthBar* bar) {
+    healthBar = bar;
+}
+
+void Player::takeDamage(int dmg) {
+    if (healthBar) {
+        int newHp = healthBar->getHealth() - dmg;
+        healthBar->setHealth(newHp);
+        if (newHp <= 0) {
+            character->defeat();  // 触发失败动画
+        }
+    }
+}
