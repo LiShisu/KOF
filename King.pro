@@ -16,6 +16,7 @@ SOURCES += \
     mainwindow.cpp \
     otherCPP/map.cpp \
     otherCPP/other.cpp \
+    playerCPP/aiplayer.cpp \
     playerCPP/player.cpp \
     sceneCPP/scene.cpp \
     sceneCPP/sceneplay.cpp
@@ -28,6 +29,7 @@ HEADERS += \
     mainwindow.h \
     otherH/map.h \
     otherH/other.h \
+    playerH/aiplayer.h \
     playerH/player.h \
     sceneH/scene.h \
     sceneH/scenePlay.h

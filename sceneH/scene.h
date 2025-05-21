@@ -17,6 +17,7 @@ public:
     void advance();
     void setPlayer1(QString name);
     void setPlayer2(QString name);
+    void setAIPlayer(QString name);
 protected:
     QMovie *map;
     QMediaPlayer *sound;

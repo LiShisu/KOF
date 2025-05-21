@@ -2,11 +2,10 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QGraphicsScene>
 #include <QGraphicsView>
-#include <QMediaPlayer>
-#include <QAudioOutput>
-#include <QTimer>
+#include "sceneH/scenePlay.h"
+
+class QPushButton;
 
 class MainWindow : public QMainWindow
 {
@@ -14,11 +13,21 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
-    ~MainWindow() override;
-public slots:
-    void changeScene(QString map);
+    ~MainWindow();
+
+private slots:
+    void selectKyo();
+    void selectIori();
+
 private:
-    QGraphicsScene *scene;
+    ScenePlay *scene;
     QGraphicsView *view;
+
+    QPushButton *kyoButton;
+    QPushButton *ioriButton;
+
+    void setupUI();
 };
+
 #endif // MAINWINDOW_H
+
