@@ -19,6 +19,7 @@ SOURCES += \
     otherCPP/other.cpp \
     playerCPP/aiplayer.cpp \
     playerCPP/player.cpp \
+    playerCPP/user1.cpp \
     sceneCPP/scene.cpp \
     sceneCPP/sceneplay.cpp
 
@@ -33,6 +34,7 @@ HEADERS += \
     otherH/other.h \
     playerH/aiplayer.h \
     playerH/player.h \
+    playerH/user1.h \
     sceneH/scene.h \
     sceneH/scenePlay.h
 

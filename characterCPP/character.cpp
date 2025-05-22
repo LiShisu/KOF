@@ -4,12 +4,13 @@
 
 Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
     :  QGraphicsItem(parent), isAttacking(false), isJumping(false), isCrouching(false),
-    attackPower(attackPower), name(name), health(health), maxHealth(health),
-    speed(speed), currentFrame(0)
+    attackPower(attackPower), speed(speed), name(name), health(health),
+    maxHealth(health), currentFrame(0)
 {
     currentState = AnimationState::IDLE;
     facingDirection = FacingDirection::RIGHT;
     isOnGround = true;
+    isRunning = false;
     //animationTimer->setInterval(100);
     /*
     connect(animationTimer, &QTimer::timeout, this,[this](){
@@ -72,9 +73,11 @@ void Character::advance(int phase)
     update();
 }
 void Character::moveForward()
-{ 
+{
+    if (isRunning) return;
     if(!isJumping&&!isCrouching)
     {
+        isRunning = true;
         changeAnimationState(AnimationState::WALK_FORWARD);
     }
 }
@@ -122,6 +125,7 @@ void Character::crouch(){
 void Character::standUp(){
     isCrouching=false;
     isJumping=false;
+    isRunning=false;
     changeAnimationState(AnimationState::IDLE);
 }
 void Character::punch(){

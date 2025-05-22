@@ -1,5 +1,6 @@
 #include "sceneH/scene.h"
 #include "playerH/aiplayer.h"
+#include "playerH/user1.h"
 
 Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     sound = new QMediaPlayer;
@@ -62,7 +63,7 @@ void Scene::setSound(QString url){
 
 void Scene::setPlayer1(QString name){
     delete player1;
-    player1 = new Player(Player::selectCharacter(name));
+    player1 = new User1(Player::selectCharacter(name));
     player1->setPos(100, 400);
     addItem(player1);
 
