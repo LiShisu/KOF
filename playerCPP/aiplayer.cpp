@@ -6,7 +6,6 @@
 
 AIPlayer::AIPlayer(Character* character, QGraphicsItem* parent)
     : Player(character, parent) {
-    clearFocus();
     aiTimer = new QTimer(this);
     connect(aiTimer, &QTimer::timeout, this, &AIPlayer::updateAI);
     aiTimer->start(500); // 每500ms决策一次

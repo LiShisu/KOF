@@ -8,8 +8,6 @@ public:
 
     AIPlayer(Character* character, QGraphicsItem* parent = nullptr);
     ~AIPlayer();
-    void singlePress(int key) override {Q_UNUSED(key)};
-    void doublePress(int key) override {Q_UNUSED(key)};
 
 private:
     QTimer* aiTimer;

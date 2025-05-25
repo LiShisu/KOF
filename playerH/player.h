@@ -7,6 +7,7 @@
 class Player : public QGraphicsObject{
     Q_OBJECT
 public:
+    Player(Character *character,int key_right,int key_left,int key_down,int key_jump,int key_kick,int key_punch,int key_defend,QGraphicsItem *parent = nullptr);
     Player(Character *character,QGraphicsItem *parent = nullptr);
     virtual ~Player();
     enum { Type = UserType + 2};//1-character,2-player;
@@ -19,8 +20,11 @@ public:
 
     int type() const override;
 
-    virtual void singlePress(int key) = 0;
-    virtual void doublePress(int key) = 0;
+    void keyPressEvent(QKeyEvent* event) override;
+    void keyReleaseEvent(QKeyEvent* event) override;
+
+    void singlePress(int key);
+    void doublePress(int key);
 
     void hurt(Player *other);
     void checkPosition();
@@ -35,6 +39,7 @@ protected:
     HealthBar* healthBar;
     QHash<int, qint64> m_keyPressTimes; // 存储按键码及对应时间戳（毫秒）
     const int DOUBLE_PRESS_THRESHOLD = 300; // 两次按键最大间隔（300ms）
+    int key_right,key_left,key_down,key_jump,key_kick,key_punch,key_defend;
 };
 
 #endif // PLAYER_H
