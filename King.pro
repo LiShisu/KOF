@@ -12,10 +12,18 @@ SOURCES += \
     gameengineCPP/gameengine.cpp \
     main.cpp \
     mainwindow.cpp \
+    otherCPP/basicButton.cpp \
+    otherCPP/card.cpp \
+    otherCPP/characterShow.cpp \
+    otherCPP/hexagonitem.cpp \
+    otherCPP/hexqridlayout.cpp \
     otherCPP/map.cpp \
     otherCPP/other.cpp \
+    otherCPP/startButton.cpp \
     sceneCPP/scene.cpp \
-    sceneCPP/sceneplay.cpp
+    sceneCPP/sceneplay.cpp \
+    sceneCPP/selectScene.cpp \
+    sceneCPP/startscene.cpp
 
 HEADERS += \
     characterH/character.h \
@@ -23,10 +31,18 @@ HEADERS += \
     characterH/lori.h \
     # gameengineH/gameengine.h \
     mainwindow.h \
+    otherH/basicButton.h \
+    otherH/card.h \
+    otherH/characterShow.h \
+    otherH/hexagonitem.h \
+    otherH/hexgridlayout.h \
     otherH/map.h \
     otherH/other.h \
+    otherH/startButton.h \
     sceneH/scene.h \
-    sceneH/scenePlay.h
+    sceneH/scenePlay.h \
+    sceneH/selectScene.h \
+    sceneH/startScene.h
 
 FORMS +=
 

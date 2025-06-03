@@ -28,21 +28,35 @@ Scene::~Scene(){
 
     clear();  // QGraphicsScene::clear() 会删除所有子项
 }
-
+/*
+ * 背景有两种，一种是游戏外的png,一种是游戏内的gif
+ * 根据url后缀的不同分别用QPixmap和Qmovie进行处理
+ * map前可能是map可能是pixmap?
+ * */
 void Scene::setMap(QString url){
-
-    //if (map != nullptr)
+    if(url.endsWith(".png")){
+        pixmap=new QPixmap(url);
+        setBackgroundBrush(*pixmap);
+    }
+    else if(url.endsWith(".gif"))
+    {
+    if (pixmap != nullptr)
+    delete pixmap;
+    if (map != nullptr)
     delete map;
     map = new QMovie(url);
     map->start();
+    }
 }
 
 void Scene::advance(){
-    QImage temp = map->currentImage();
-    QTransform transform;
-    transform.scale(1.125, 1.4);
-    temp = temp.transformed(transform);
-    setBackgroundBrush(temp);
+    if(map){
+        QImage temp = map->currentImage();
+        QTransform transform;
+        transform.scale(1.125, 1.4);
+        temp = temp.transformed(transform);
+        setBackgroundBrush(temp);
+    }
 }
 
 void Scene::setSound(QString url){

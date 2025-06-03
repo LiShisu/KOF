@@ -1,5 +1,9 @@
 <RCC>
     <qresource prefix="/">
         <file>images/hongkong.gif</file>
+        <file>images/start.png</file>
+        <file>images/startbutton.png</file>
+        <file>images/select.png</file>
+        <file>images/kyoshow.png</file>
     </qresource>
 </RCC>
