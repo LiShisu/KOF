@@ -51,7 +51,7 @@ public:
     // QGraphicsItem overrides
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
-    void advance(int phase) override;
+    //void advance(int phase) override;
 
     // Game loop update
     //void update();
@@ -88,6 +88,10 @@ public:
     bool isJumping;
     bool isCrouching;
     bool isRunning;
+    bool isDodge;
+    bool isHurt;
+    bool isDefeat;
+    bool isFast;
     int attackPower;
     int speed;
 protected:
@@ -113,6 +117,9 @@ protected:
     // Load character specific animations
     virtual void loadAnimations() = 0;
     void changeAnimationState(AnimationState newState);
+
+private:
+    int frameSpeed;
 
 };
 #endif // CHARACTER_H

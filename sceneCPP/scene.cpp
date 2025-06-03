@@ -1,6 +1,7 @@
 #include "sceneH/scene.h"
 #include "playerH/aiplayer.h"
 #include "playerH/user1.h"
+#include "playerH/user2.h"
 
 Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     sound = new QMediaPlayer;
@@ -14,7 +15,7 @@ Scene::Scene(QObject *parent) : QGraphicsScene(parent){
     timer->start(33);
     //设置图形场景中的项目索引方式为不设置索引
     setItemIndexMethod(QGraphicsScene::NoIndex);
-    connect(timer, &QTimer::timeout, this, &Scene::advance);
+    connect(timer, &QTimer::timeout, this, &Scene::mapMovie);
 }
 
 Scene::~Scene(){
@@ -44,7 +45,7 @@ void Scene::setMap(QString url){
     map->start();
 }
 
-void Scene::advance(){
+void Scene::mapMovie(){
     QImage temp = map->currentImage();
     QTransform transform;
     transform.scale(1.125, 1.4);
@@ -58,7 +59,6 @@ void Scene::setSound(QString url){
     sound->setSource(QUrl(url));
     sound->setLoops(QMediaPlayer::Infinite);
     sound->play();
-
 }
 
 void Scene::setPlayer1(QString name){
@@ -67,10 +67,22 @@ void Scene::setPlayer1(QString name){
     player1->setPos(100, 400);
     addItem(player1);
 
-    auto healthBar1 = new HealthBar(100);
+    auto healthBar1 = new HealthBar(player1->character->getHealth());
     healthBar1->setPos(50, 20);
     addItem(healthBar1);
     player1->setHealthBar(healthBar1);
+}
+
+void Scene::setPlayer2(QString name){
+    delete player2;
+    player2 = new User2(Player::selectCharacter(name));
+    player2->setPos(100, 400);
+    addItem(player2);
+
+    auto healthBar2 = new HealthBar(player2->character->getHealth());
+    healthBar2->setPos(650, 20);
+    addItem(healthBar2);
+    player2->setHealthBar(healthBar2);
 }
 
 void Scene::setAIPlayer(QString name) {
@@ -79,7 +91,7 @@ void Scene::setAIPlayer(QString name) {
     player2->setPos(800, 400);
     addItem(player2);
 
-    auto healthBar2 = new HealthBar(100);
+    auto healthBar2 = new HealthBar(player2->character->getHealth());
     healthBar2->setPos(650, 20);
     addItem(healthBar2);
     player2->setHealthBar(healthBar2);

@@ -14,7 +14,7 @@ public:
     virtual ~Scene();
     void setMap(QString url);
     void setSound(QString url);
-    void advance();
+    void mapMovie();
     void setPlayer1(QString name);
     void setPlayer2(QString name);
     void setAIPlayer(QString name);
@@ -22,9 +22,11 @@ protected:
     QMovie *map;
     QMediaPlayer *sound;
     QAudioOutput *audioOutput;
-    QTimer *timer;
     Player* player1;
     Player* player2;
+
+//private:
+    QTimer *timer;
 };
 
 #endif // SCENE_H

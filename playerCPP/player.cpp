@@ -4,10 +4,9 @@
 #include "characterH/lori.h"
 #include "qgraphicsscene.h"
 
-Player::Player(Character* character,int key_right,int key_left,int key_down,int key_jump,int key_kick,int key_punch,int key_defend,QGraphicsItem *parent):QGraphicsObject(parent){
+Player::Player(Character* character,int key_right,int key_left,int key_down,int key_jump,int key_kick,int key_punch,int key_dodge,QGraphicsItem *parent):QGraphicsObject(parent){
     this->character=character;
     character->setParentItem(this);
-    isSingle=false;
 
     this->key_right = key_right;
     this->key_left = key_left;
@@ -15,7 +14,7 @@ Player::Player(Character* character,int key_right,int key_left,int key_down,int 
     this->key_jump = key_jump;
     this->key_kick = key_kick;
     this->key_punch = key_punch;
-    this->key_defend = key_defend;
+    this->key_dodge = key_dodge;
 
     m_keyPressTimes.insert(key_right, -1);
     m_keyPressTimes.insert(key_left, -1);
@@ -23,7 +22,7 @@ Player::Player(Character* character,int key_right,int key_left,int key_down,int 
     m_keyPressTimes.insert(key_jump, -1);
     m_keyPressTimes.insert(key_kick, -1);
     m_keyPressTimes.insert(key_punch, -1);
-    m_keyPressTimes.insert(key_defend, -1);
+    m_keyPressTimes.insert(key_dodge, -1);
 
     /*
     QTimer* m_cleanTimer = new QTimer;
@@ -82,13 +81,9 @@ void Player::advance(int phase){
     if (phase == 0) return;
     checkPosition();
     checkHurt();
+    checkDirection();
 }
 
-void Player::hurt(Player *other){
-    int attack = other->character->attackPower;
-    character->takeDamage(attack);
-    takeDamage(attack);
-}
 
 //与窗口边界进行位置检测
 void Player::checkPosition(){
@@ -105,9 +100,12 @@ void Player::checkPosition(){
 }
 
 void Player::checkHurt(){
+    if (character->isDodge || character->isJumping) return;
     QList<QGraphicsItem *> items = collidingItems();
 
-    if (items.isEmpty()) return;
+    if (items.isEmpty()) {
+        return;
+    }
 
     Player *other = qgraphicsitem_cast<Player *>(items.at(0));
     if (!other->character->isAttacking) return;
@@ -120,19 +118,44 @@ void Player::setHealthBar(HealthBar* bar) {
     healthBar = bar;
 }
 
+void Player::hurt(Player *other){
+    int attack = other->character->attackPower;
+    takeDamage(attack);
+}
+
 //受伤
 void Player::takeDamage(int dmg) {
+    character->takeDamage(dmg);
     if (healthBar) {
         int newHp = healthBar->getHealth() - dmg;
         healthBar->setHealth(newHp);
     }
 }
 
+void Player::checkDirection(){
+    QList<QGraphicsItem*> items = scene()->items();
+    Player* target = nullptr;
+    for (auto* item : std::as_const(items)) {
+        Player* p = qgraphicsitem_cast<Player *>(item);
+        if (p && p != this) {
+            target = p;
+            break;
+        }
+    }
+
+    if (!target) return;
+
+    if (target->x()<x())
+        character->setFacingDirection(FacingDirection::LEFT);
+    else
+        character->setFacingDirection(FacingDirection::RIGHT);
+}
+
 //碰撞检测
 bool Player::collidesWithItem(const QGraphicsItem *other, Qt::ItemSelectionMode mode) const{
     Q_UNUSED(mode)
 
-    return other->type() == Player::Type && qFuzzyCompare(other->y(), y()) && qAbs(other->x() - x()) < 30;
+    return other->type() == Player::Type && qAbs(other->y() - y()) < 30 && qAbs(other->x() - x()) < 50;
 }
 
 void Player::keyPressEvent(QKeyEvent* event){
@@ -142,8 +165,6 @@ void Player::keyPressEvent(QKeyEvent* event){
 
     if (!m_keyPressTimes.contains(key)) return;
 
-    //character->advancePosition();
-
     if (m_keyPressTimes.value(key) == -1) {
         m_keyPressTimes[key] = currentTime; // 更新最新按键时间
         singlePress(key);
@@ -151,11 +172,10 @@ void Player::keyPressEvent(QKeyEvent* event){
     }
 
     qint64 lastPressTime = m_keyPressTimes.value(key);
-    if (currentTime - lastPressTime < DOUBLE_PRESS_THRESHOLD && !isSingle) {
+    if (currentTime - lastPressTime < DOUBLE_PRESS_THRESHOLD) {
         doublePress(key); // 触发快速前进/后退
     }else{
         singlePress(key);
-        isSingle = true;
     }
     m_keyPressTimes[key] = currentTime; // 更新最新按键时间
 
@@ -164,13 +184,12 @@ void Player::keyPressEvent(QKeyEvent* event){
 }
 
 void Player::keyReleaseEvent(QKeyEvent* event){
-    int key = event->key();
-    qDebug()<<"releaseKey";
-
+    //int key = event->key();
+    //qDebug()<<"releaseKey";
+/*
     if (key == key_down || key == key_right || key == key_left)
         character->standUp();
-
-    isSingle = false;
+*/
     event->accept();
 }
 
@@ -189,6 +208,8 @@ void Player::singlePress(int key){
         character->punch();
     }else if (key == key_kick) {
         character->kick();
+    }else if (key == key_dodge) {
+        character->dodge();
     }
 }
 
@@ -202,4 +223,9 @@ void Player::doublePress(int key){
     }else if (key == key_down) {
         character->crouch();
     }
+}
+
+void Player::endPlay(){
+    clearFocus();
+    setFlag(QGraphicsItem::ItemIsFocusable,false);// 允许通过点击或Tab获取焦点[2,6](@ref)
 }

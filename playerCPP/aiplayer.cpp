@@ -49,3 +49,8 @@ void AIPlayer::updateAI() {
             setX(x() - character->speed), character->moveBackward();
     }
 }
+
+void AIPlayer::endPlay(){
+    aiTimer->stop();
+    disconnect(aiTimer, &QTimer::timeout, this, &AIPlayer::updateAI);
+}

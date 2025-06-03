@@ -15,7 +15,6 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     otherCPP/healthbar.cpp \
-    otherCPP/map.cpp \
     otherCPP/other.cpp \
     playerCPP/aiplayer.cpp \
     playerCPP/player.cpp \
@@ -31,7 +30,6 @@ HEADERS += \
     # gameengineH/gameengine.h \
     mainwindow.h \
     otherH/healthbar.h \
-    otherH/map.h \
     otherH/other.h \
     playerH/aiplayer.h \
     playerH/player.h \

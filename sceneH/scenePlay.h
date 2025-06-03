@@ -9,8 +9,13 @@ class ScenePlay:public Scene{
     Q_OBJECT
 public:
     ScenePlay(QString map, QObject *parent = nullptr);
+    ~ScenePlay();
     void setPlayerCharacters(const QString &player1Name, const QString &player2Name);//QString map,
+    void checkResult();
+
+private:
+    QTimer* playTimer;
+
 };
 
 #endif // SCENEPLAY_H
-

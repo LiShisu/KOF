@@ -3,7 +3,6 @@
 #include "player.h"
 
 class User1 : public Player{
-    //Q_OBJECT
 public:
     User1(Character *character,QGraphicsItem *parent = nullptr);
 

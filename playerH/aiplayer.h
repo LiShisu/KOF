@@ -8,6 +8,7 @@ public:
 
     AIPlayer(Character* character, QGraphicsItem* parent = nullptr);
     ~AIPlayer();
+    void endPlay() override;
 
 private:
     QTimer* aiTimer;
