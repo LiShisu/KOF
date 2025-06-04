@@ -4,12 +4,11 @@
 #include "character.h"
 
 class Kyo : public Character {
+    Q_OBJECT // 添加 Q_OBJECT 宏
 public:
     Kyo(QGraphicsItem *parent = nullptr);
-    //void initialize();
 
 protected:
     void loadAnimations() override;
 };
-
 #endif // KYO_H

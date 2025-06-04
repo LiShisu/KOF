@@ -1,30 +1,19 @@
+// character.h
 #ifndef CHARACTER_H
 #define CHARACTER_H
-/*
- * <QPixmap>用于处理图像，可加载，显示和操作图像数据,用于加载静态图像
- * QHash用于储存键值对，能快速通过键查找值
- * */
+
 #include <QGraphicsItem>
-//#include <QPixmap>
 #include <QMovie>
 #include <QTimer>
 #include <QString>
 #include <QHash>
 
-/*
- * 记录角色当前的动画状态
- * IDLE空闲状态
- * CROUCH蹲
- * PUNCH出拳
- * KICK踢
- * */
 enum class AnimationState {
     IDLE,
     WALK_FORWARD,
     WALK_BACKWARD,
     WALK_FAST,
-    //WALK_BFAST,
-    DODGE,//闪避
+    DODGE,
     JUMP,
     CROUCH,
     PUNCH,
@@ -34,30 +23,24 @@ enum class AnimationState {
     DEFEAT,
     VICTORY
 };
-/*
- * 表示角色朝向方向
- * */
+
 enum class FacingDirection {
     LEFT,
     RIGHT
 };
 
-class Character : public QGraphicsItem {
+class Character : public QGraphicsObject {
+    Q_OBJECT
 public:
-    enum { Type = UserType + 1};//1-character;
+    enum { Type = UserType + 1};
     Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent);
     virtual ~Character() override;
 
-    // QGraphicsItem overrides
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
-    //void advance(int phase) override;
-
-    // Game loop update
-    //void update();
+    int type() const override;
 
     // Actions
-    //void normal();
     void moveForward();
     void moveBackward();
     void fastMove();
@@ -71,31 +54,31 @@ public:
     void takeDamage(int damage);
     void defeat();
     void victory();
-    // Handle collisions
-    //virtual void advancePosition();
 
     // Getters/Setters
     QString getName() const { return name; }
     int getHealth() const { return health; }
-    //int getAttackPower() const { return attackPower; }
     bool isAlive() const { return health > 0; }
     FacingDirection getFacingDirection() const { return facingDirection; }
     void setFacingDirection(FacingDirection direction) { facingDirection = direction; }
+    void startActionTimer(int duration);
+    void cancelActionTimer();
 
-    int type() const override;
+    // 状态标志改为私有，提供访问方法
+    bool isAttacking() const { return currentState == AnimationState::PUNCH ||
+                                      currentState == AnimationState::KICK ||
+                                      currentState == AnimationState::SPECIAL; }
+    bool isMoving() const { return currentState == AnimationState::WALK_FORWARD ||
+                                   currentState == AnimationState::WALK_BACKWARD ||
+                                   currentState == AnimationState::WALK_FAST; }
+    bool isDodging() const { return currentState == AnimationState::DODGE; }
+    bool isHurt() const { return currentState == AnimationState::HURT; }
+    bool isDefeated() const { return currentState == AnimationState::DEFEAT; }
+    bool isJumping() const { return jumpTimer != nullptr && jumpTimer->isActive(); }
 
-    bool isAttacking;
-    bool isJumping;
-    bool isCrouching;
-    bool isRunning;
-    bool isDodge;
-    bool isHurt;
-    bool isDefeat;
-    bool isFast;
     int attackPower;
     int speed;
-protected:
-    // Character properties
+
     QString name;
     int health;
     int maxHealth;
@@ -104,22 +87,18 @@ protected:
     AnimationState currentState;
 
     QMovie* movie;
-
-    // Animation system,哈希表键位角色动画状态，值为gif动图
     QMap<AnimationState, QMovie*> animations;
-    int currentFrame;
-    //QTimer* animationTimer;
 
-    // Physics
-    //QPointF velocity;//位置
-    bool isOnGround;
 
-    // Load character specific animations
     virtual void loadAnimations() = 0;
     void changeAnimationState(AnimationState newState);
+    void resetToIdle();
 
 private:
     int frameSpeed;
-
+    int currentFrame;
+    QTimer* jumpTimer;  // 专门用于跳跃计时
+    QTimer* actionTimer; // 通用动作计时器
 };
+
 #endif // CHARACTER_H

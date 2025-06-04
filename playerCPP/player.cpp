@@ -102,7 +102,7 @@ void Player::checkPosition(){
 }
 
 void Player::checkHurt(){
-    if (character->isDodge || character->isJumping) return;
+    if (character->isDodging() || character->isJumping()) return;
     QList<QGraphicsItem *> items = collidingItems();
 
     if (items.isEmpty()) {
@@ -110,7 +110,7 @@ void Player::checkHurt(){
     }
 
     Player *other = qgraphicsitem_cast<Player *>(items.at(0));
-    if (!other->character->isAttacking) {
+    if (!other->character->isAttacking()) {
         attackCounter = 0;
         return;
     }

@@ -4,6 +4,7 @@
 #include "character.h"
 
 class Lori : public Character {
+    Q_OBJECT // 添加 Q_OBJECT 宏
 public:
     Lori(QGraphicsItem *parent = nullptr);
 

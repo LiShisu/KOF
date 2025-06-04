@@ -1,12 +1,16 @@
 #include "../characterH/lori.h"
 #include <QMovie>
+
 Lori::Lori(QGraphicsItem* parent)
     : Character("Iori",100,8,10,parent)
 {
     loadAnimations();
-    movie = animations[currentState];
-    movie->start();
+    if (animations.contains(currentState)) {
+        movie = animations[currentState];
+        movie->start();
+    }
 }
+
 void Lori::loadAnimations()
 {
     animations[AnimationState::IDLE] = new QMovie(":/images/Lori_idle.gif");

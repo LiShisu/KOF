@@ -1,42 +1,35 @@
-#include "../characterH/character.h"
+// character.cpp
+#include "characterH/character.h"
 #include "qgraphicsscene.h"
 #include <QPainter>
 
 Character::Character(QString name, int health, int speed, int attackPower, QGraphicsItem *parent)
-    :  QGraphicsItem(parent), isAttacking(false), isJumping(false), isCrouching(false),
-    attackPower(attackPower), speed(speed), name(name), health(health),
-    maxHealth(health), currentFrame(0)
+    : QGraphicsObject(parent), // 基类首先初始化
+    attackPower(attackPower),
+    speed(speed),
+    name(name),
+    health(health),
+    maxHealth(health),
+    frameSpeed(63),
+    currentFrame(0)
 {
     currentState = AnimationState::IDLE;
     facingDirection = FacingDirection::RIGHT;
-    isOnGround = true;
-    isRunning = false;
-    isDodge = false;
-    isHurt = false;
     movie = nullptr;
-    isDefeat = false;
-    isFast = false;
-
-    frameSpeed = 63;
+    jumpTimer = nullptr;
+    actionTimer = nullptr;
 }
 
 Character::~Character()
 {
-    //delete animationTimer;
-    /*
-     * 编写清理资源的代码
-     * 比如释放动态奉陪的内存，关闭文件句柄，接触信号与槽的连接等
-     * */
-    //delete movie;
     qDeleteAll(animations);
-    //for (auto it=animations.begin();it!=animations.end();++it){
-        //delete it.value();
-    //}
     animations.clear();
-
+    delete jumpTimer;
+    delete actionTimer;
+    //delete movie;
 }
 
-QRectF Character:: boundingRect() const
+QRectF Character::boundingRect() const
 {
     return QRectF(0, 0, 70, 150);
 }
@@ -46,175 +39,166 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     Q_UNUSED(option)
     Q_UNUSED(widget)
 
-    // 获取当前动画的帧并绘制
-    if (movie == nullptr) return;
+    if (!movie) return;
     QPixmap cur = movie->currentPixmap();
 
-    //QPixmap frame = currentMovie->currentPixmap().scaled(100, 150, Qt::KeepAspectRatio);
     if (facingDirection == FacingDirection::LEFT) {
-        cur = cur.transformed(QTransform().scale(-1, 1)); // 水平翻转
+        cur = cur.transformed(QTransform().scale(-1, 1));
     }
 
-    if (isJumping)
+    // 根据状态调整绘制位置
+    switch(currentState) {
+    case AnimationState::JUMP:
         painter->drawPixmap(QRect(-10, -150, 80, 300), cur);
-    else if (isHurt)
+        break;
+    case AnimationState::HURT:
         painter->drawPixmap(QRect(-100, 0, 170, 150), cur);
-    else if (isAttacking)
+        break;
+    case AnimationState::PUNCH:
+    case AnimationState::KICK:
+    case AnimationState::SPECIAL:
         painter->drawPixmap(QRect(-70, 0, 140, 150), cur);
-    else if (isDodge)
+        break;
+    case AnimationState::DODGE:
         painter->drawPixmap(QRect(-90, 0, 160, 150), cur);
-    else
+        break;
+    default:
         painter->drawPixmap(QRect(0, 0, 70, 150), cur);
+    }
 }
-int Character::type() const{
+
+int Character::type() const {
     return Type;
 }
-/*
-void Character::advance(int phase)
-{
-    if (phase == 0) return;
-    //advancePosition();
-    //update();
+
+void Character::startActionTimer(int duration) {
+    cancelActionTimer();
+    actionTimer = new QTimer(this); // 设置父对象为 this
+    actionTimer->setSingleShot(true);
+    connect(actionTimer, &QTimer::timeout, this, &Character::resetToIdle);
+    actionTimer->start(duration);
 }
-*/
+
+void Character::cancelActionTimer() {
+    if (actionTimer) {
+        actionTimer->stop();
+        delete actionTimer;
+        actionTimer = nullptr;
+    }
+}
+
+void Character::resetToIdle() {
+    if (currentState != AnimationState::DEFEAT &&
+        currentState != AnimationState::VICTORY) {
+        changeAnimationState(AnimationState::IDLE);
+    }
+}
+
+// ===== 动作实现 =====
 void Character::moveForward()
 {
-    if (isRunning) return;
-    if (isHurt) return;
-    if(!isJumping&&!isCrouching)
-    {
-        isRunning = true;
-        changeAnimationState(AnimationState::WALK_FORWARD);
-        QTimer::singleShot(animations[AnimationState::WALK_FORWARD]->frameCount() * frameSpeed, [this](){
-            changeAnimationState(AnimationState::IDLE);
-            isRunning = false;
+    if (isMoving() || isAttacking() || isDodging() || isHurt() || isJumping()) return;
+    changeAnimationState(AnimationState::WALK_FORWARD);
+    startActionTimer(animations[AnimationState::WALK_FORWARD]->frameCount() * frameSpeed);
+}
+
+void Character::fastMove()
+{
+    if (isMoving() || isAttacking() || isDodging() || isHurt() || isJumping()) return;
+    changeAnimationState(AnimationState::WALK_FAST);
+    startActionTimer(animations[AnimationState::WALK_FAST]->frameCount() * frameSpeed);
+}
+
+void Character::moveBackward()
+{
+    if (isMoving() || isAttacking() || isDodging() || isHurt() || isJumping()) return;
+    changeAnimationState(AnimationState::WALK_BACKWARD);
+    startActionTimer(animations[AnimationState::WALK_BACKWARD]->frameCount() * frameSpeed);
+}
+
+void Character::dodge()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
+    changeAnimationState(AnimationState::DODGE);
+    startActionTimer(animations[AnimationState::DODGE]->frameCount() * frameSpeed);
+}
+
+void Character::jump()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
+
+    if (!jumpTimer) {
+        jumpTimer = new QTimer(this); // 设置父对象为 this
+        jumpTimer->setSingleShot(true);
+        connect(jumpTimer, &QTimer::timeout, [this]() {
+            resetToIdle();
         });
     }
+
+    changeAnimationState(AnimationState::JUMP);
+    jumpTimer->start(animations[AnimationState::JUMP]->frameCount() * frameSpeed);
 }
-void Character::fastMove(){
-    if (isFast) return;
-    if (isHurt) return;
-    if(!isJumping&&!isCrouching)
-    {
-        isFast = true;
-        changeAnimationState(AnimationState::WALK_FAST);
-        QTimer::singleShot(animations[AnimationState::WALK_FAST]->frameCount() * frameSpeed, [this](){
-            isFast = false;
-            changeAnimationState(AnimationState::IDLE);
-        });
-    }
+
+void Character::crouch()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
+    changeAnimationState(AnimationState::CROUCH);
+    startActionTimer(300); // 特殊处理的下蹲时间
 }
-void Character::moveBackward(){
-    if (isRunning) return;
-    if (isHurt) return;
-    if(!isJumping&&!isCrouching){
-        changeAnimationState(AnimationState::WALK_BACKWARD);
-        QTimer::singleShot(animations[AnimationState::WALK_BACKWARD]->frameCount() * frameSpeed, [this](){
-            changeAnimationState(AnimationState::IDLE);
-            isRunning = false;
-        });
-    }
+
+void Character::standUp()
+{
+    resetToIdle();
 }
-void Character::dodge(){
-    if (isHurt) return;
-    if(!isJumping&&!isCrouching)
-    {
-        isDodge = true;
-        changeAnimationState(AnimationState::DODGE);
-        QTimer::singleShot(animations[AnimationState::DODGE]->frameCount() * frameSpeed, [this](){
-            changeAnimationState(AnimationState::IDLE);
-            isDodge = false;
-        });
-    }
+
+void Character::punch()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
+    changeAnimationState(AnimationState::PUNCH);
+    startActionTimer(animations[AnimationState::PUNCH]->frameCount() * frameSpeed);
 }
-void Character::jump(){
-    if (isHurt) return;
-    if(isOnGround){
-        //velocity.setY(y()-speed);
-        isJumping=true;
-        isOnGround=false;
-        changeAnimationState(AnimationState::JUMP);
-        speed = 100;
-        QTimer::singleShot(animations[AnimationState::JUMP]->frameCount() * frameSpeed, [this](){
-            isJumping = false;
-            isOnGround = true;
-            changeAnimationState(AnimationState::IDLE);
-            speed =10;
-        });
-    }
+
+void Character::kick()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
+    changeAnimationState(AnimationState::KICK);
+    startActionTimer(animations[AnimationState::KICK]->frameCount() * frameSpeed);
 }
-void Character::crouch(){
-    if(isCrouching) return;
-    if (isHurt) return;
-    if(!isJumping){
-        isCrouching = true;
-        changeAnimationState(AnimationState::CROUCH);
-        QTimer::singleShot(animations[AnimationState::CROUCH]->frameCount() * 300, [this](){
-            isCrouching = false;
-            changeAnimationState(AnimationState::IDLE);
-        });
-    }
-}
-void Character::standUp(){
-    isCrouching=false;
-    isJumping=false;
-    isRunning=false;
-    changeAnimationState(AnimationState::IDLE);
-}
-void Character::punch(){
-    if (isHurt) return;
-    if(!isAttacking){
-        isAttacking=true;
-        changeAnimationState(AnimationState::PUNCH);
-        QTimer::singleShot(animations[AnimationState::PUNCH]->frameCount() * frameSpeed, [this](){
-            isAttacking = false;
-            changeAnimationState(AnimationState::IDLE);
-        });
-    }
-}
-void Character::kick(){
-    if (isHurt) return;
-    if(!isAttacking){
-        isAttacking=true;
-        changeAnimationState(AnimationState::KICK);
-        QTimer::singleShot(animations[AnimationState::KICK]->frameCount() * frameSpeed, [this](){
-            isAttacking = false;
-            changeAnimationState(AnimationState::IDLE);
-        });
-    }
-}
-void Character::special(){
+
+void Character::special()
+{
+    if (isAttacking() || isDodging() || isHurt()) return;
     changeAnimationState(AnimationState::SPECIAL);
+    startActionTimer(animations[AnimationState::SPECIAL]->frameCount() * frameSpeed);
 }
-void Character::takeDamage(int damage){
-    health=health-damage;
-    if(health<=0)
-    {
+
+void Character::takeDamage(int damage)
+{
+    health -= damage;
+    if (health <= 0) {
         defeat();
         return;
     }
-    if (isHurt) return;
-    isHurt = true;
+
     changeAnimationState(AnimationState::HURT);
-    QTimer::singleShot(animations[AnimationState::HURT]->frameCount() * frameSpeed, [this](){
-        isHurt = false;
-        changeAnimationState(AnimationState::IDLE);
-    });
+    startActionTimer(animations[AnimationState::HURT]->frameCount() * frameSpeed);
 }
-void Character::victory(){
+
+void Character::victory()
+{
     changeAnimationState(AnimationState::VICTORY);
+    // 胜利动画不需要自动结束
 }
-void Character::defeat(){
-    isDefeat = true;
+
+void Character::defeat()
+{
     changeAnimationState(AnimationState::DEFEAT);
-    QTimer::singleShot(animations[AnimationState::DEFEAT]->frameCount() * frameSpeed, [this](){
-        movie->stop();
-    });
+    // 失败动画不需要自动结束
 }
+
 void Character::changeAnimationState(AnimationState newState) {
     if (currentState == newState) return;
-
-    movie->stop();
+    if (movie) movie->stop();
 
     currentState = newState;
 
