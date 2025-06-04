@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>audio/music.mp3</file>
+        <file>audio/KO.mp3</file>
+        <file>audio/startBGM.mp3</file>
     </qresource>
 </RCC>

@@ -22,13 +22,20 @@ SOURCES += \
     playerCPP/user2.cpp \
     sceneCPP/scene.cpp \
     sceneCPP/sceneplay.cpp \
-    sceneCPP/winScene.cpp
+    sceneCPP/winScene.cpp  \
+    otherCPP/basicButton.cpp \
+    otherCPP/card.cpp \
+    otherCPP/characterShow.cpp \
+    otherCPP/hexagonitem.cpp \
+    otherCPP/hexqridlayout.cpp \
+    otherCPP/startButton.cpp \
+    sceneCPP/selectScene.cpp \
+    sceneCPP/startscene.cpp
 
 HEADERS += \
     characterH/character.h \
     characterH/kyo.h \
     characterH/lori.h \
-    # gameengineH/gameengine.h \
     mainwindow.h \
     otherH/healthbar.h \
     otherH/other.h \
@@ -38,7 +45,15 @@ HEADERS += \
     playerH/user2.h \
     sceneH/scene.h \
     sceneH/scenePlay.h \
-    sceneH/winScene.h
+    sceneH/winScene.h  \
+    otherH/basicButton.h \
+    otherH/card.h \
+    otherH/characterShow.h \
+    otherH/hexagonitem.h \
+    otherH/hexgridlayout.h \
+    otherH/startButton.h \
+    sceneH/selectScene.h \
+    sceneH/startScene.h
 
 FORMS +=
 

@@ -42,6 +42,9 @@ protected:
     QHash<int, qint64> m_keyPressTimes; // 存储按键码及对应时间戳（毫秒）
     const int DOUBLE_PRESS_THRESHOLD = 300; // 两次按键最大间隔（300ms）
     int key_right,key_left,key_down,key_jump,key_kick,key_punch,key_dodge;
+
+private:
+    int attackCounter;
 };
 
 #endif // PLAYER_H

@@ -4,6 +4,7 @@
 #include <QMediaPlayer>
 #include <QAudioOutput>
 #include <QTimer>
+#include <QPixmap>
 
 class ScenePlay:public Scene{
     Q_OBJECT
@@ -12,6 +13,10 @@ public:
     ~ScenePlay();
     void setPlayerCharacters(const QString &player1Name, const QString &player2Name);//QString map,
     void checkResult();
+    void setPlayer1(QString name);
+    void setPlayer2(QString name);
+    void setAIPlayer(QString name);
+    void mapMovie();
 
 signals:
     void win();
@@ -19,6 +24,7 @@ signals:
 
 private:
     QTimer* playTimer;
+    QTimer* backgroundTimer;
 
 };
 

@@ -27,5 +27,10 @@
         <file>images/Lori_kick.gif</file>
         <file>images/lose.png</file>
         <file>images/win.png</file>
+        <file>images/start.png</file>
+        <file>images/startbutton.png</file>
+        <file>images/select.png</file>
+        <file>images/kyoshow.png</file>
+        <file>images/startbutton2.png</file>
     </qresource>
 </RCC>

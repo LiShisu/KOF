@@ -1,27 +1,24 @@
 #include "mainwindow.h"
-#include <QPushButton>
-#include <QVBoxLayout>
-#include <QWidget>
-#include <QDebug>
+#include "sceneH/scenePlay.h"
+#include "sceneH/selectScene.h"
+#include "sceneH/startScene.h"
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#include <QTime>
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), scene(nullptr)
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent),playWithAI(true)
 {
-    // 初始化地图和场景
-    scene = new ScenePlay("hongkong", this);
 
-    // 初始化视图
-    view = new QGraphicsView(scene, this);
+    view = new QGraphicsView(this);
+    view->resize(902, 602);
     view->setRenderHint(QPainter::Antialiasing);
     view->setCacheMode(QGraphicsView::CacheBackground);
     view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
-    view->setFixedSize(902, 602);
+    scene = new StartScene(this);
+    //开场
+    view->setScene(scene);
+    view->show();
 
-    connect(scene,&ScenePlay::win,this,&MainWindow::win);
-    connect(scene,&ScenePlay::lose,this,&MainWindow::lose);
-
-    // 创建按钮和界面
-    setupUI();
 }
 
 MainWindow::~MainWindow()
@@ -30,56 +27,52 @@ MainWindow::~MainWindow()
     delete view;
 }
 
-void MainWindow::setupUI()
-{
-    // 创建中心部件
-    QWidget *centralWidget = new QWidget(this);
-    setCentralWidget(centralWidget);
-
-    // 创建按钮
-    kyoButton = new QPushButton("选择 Kyo", this);
-    ioriButton = new QPushButton("选择 Iori", this);
-
-    connect(kyoButton, &QPushButton::clicked, this, &MainWindow::selectKyo);
-    connect(ioriButton, &QPushButton::clicked, this, &MainWindow::selectIori);
-
-    // 布局
-    QVBoxLayout *layout = new QVBoxLayout;
-    layout->addWidget(view);
-    layout->addWidget(kyoButton);
-    layout->addWidget(ioriButton);
-
-    centralWidget->setLayout(layout);
-}
-
-void MainWindow::selectKyo()
-{
-    qDebug() << "选择了 Kyo";
-    scene->setPlayerCharacters("kyo", "lori");
-}
-
-void MainWindow::selectIori()
-{
-    qDebug() << "选择了 Iori";
-    scene->setPlayerCharacters("lori", "kyo");
-}
-
 void MainWindow::win(){
-    //scene->deleteLater();
-    //scene = nullptr;
-
-    view->setScene(new QGraphicsScene(0, 0, 900, 600)); // 设置场景尺寸
-    view->scene()->setBackgroundBrush(QPixmap(":/images/win.png"));
-    //view->scene()->setSceneRect(0,0,900,600);
-
+    QGraphicsPixmapItem* bgItem = scene->addPixmap(QPixmap(":/images/win.png").scaled(900,600));
+    bgItem->setPos(0,0);
+    scene->setSound("qrc:/audio/KO.mp3",false);
 }
 
 void MainWindow::lose(){
-    //scene->deleteLater();
-    //scene = nullptr;
+    QGraphicsPixmapItem* bgItem = scene->addPixmap(QPixmap(":/images/lose.png").scaled(900,600));
+    bgItem->setPos(0,0);
+    scene->setSound("qrc:/audio/KO.mp3",false);
+}
+void MainWindow::changeScene(QString map){
+    qDebug() << "Scene changed";//日志输出，调试时提示
 
-    view->setScene(new QGraphicsScene(0, 0, 900, 600)); // 设置场景尺寸
-    view->scene()->setBackgroundBrush(QPixmap(":/images/lose.png"));
-    //view->scene()->setSceneRect(0,0,900,600);
+    Scene* old = scene;
 
+    // 创建新场景并关联到视图
+    if (map == "select") {
+        scene = new SelectScene(this);
+    } else if (map == "start") {
+        scene = new StartScene(this);
+    }else{
+        return;
+    }
+
+    old->deleteLater();
+    old = nullptr;
+
+    view->setScene(scene);
+}
+
+void MainWindow::setPlayWithAI(bool b){
+    playWithAI = b;
+}
+
+void MainWindow::setPlayScene(QString map,QString player1,QString player2){
+    scene = new ScenePlay(map,this);
+    ScenePlay *t = qobject_cast<ScenePlay*>(scene);
+    t->setPlayer1(player1);
+    if(playWithAI)
+        t->setAIPlayer(player2);
+    else
+        t->setPlayer2(player2);
+
+    connect(t,&ScenePlay::win,this,&MainWindow::win);
+    connect(t,&ScenePlay::lose,this,&MainWindow::lose);
+
+    view->setScene(scene);
 }

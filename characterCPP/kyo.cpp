@@ -1,7 +1,7 @@
 #include "../characterH/kyo.h"
 #include <QMovie>
 Kyo::Kyo(QGraphicsItem* parent)
-    : Character("Kyo",900,10,15,parent)
+    : Character("Kyo",90,10,15,parent)
 {
     loadAnimations();
     movie = animations[currentState];

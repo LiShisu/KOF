@@ -8,6 +8,8 @@ Player::Player(Character* character,int key_right,int key_left,int key_down,int 
     this->character=character;
     character->setParentItem(this);
 
+    attackCounter = 0;
+
     this->key_right = key_right;
     this->key_left = key_left;
     this->key_down = key_down;
@@ -108,9 +110,13 @@ void Player::checkHurt(){
     }
 
     Player *other = qgraphicsitem_cast<Player *>(items.at(0));
-    if (!other->character->isAttacking) return;
+    if (!other->character->isAttacking) {
+        attackCounter = 0;
+        return;
+    }
 
-    this->hurt(other);
+    if (attackCounter == 0)
+        this->hurt(other);
 }
 
 //生命条
@@ -119,6 +125,7 @@ void Player::setHealthBar(HealthBar* bar) {
 }
 
 void Player::hurt(Player *other){
+    attackCounter++;
     int attack = other->character->attackPower;
     takeDamage(attack);
 }
