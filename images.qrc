@@ -25,5 +25,7 @@
         <file>images/Lori_walkforward.gif</file>
         <file>images/Lori_punch.gif</file>
         <file>images/Lori_kick.gif</file>
+        <file>images/lose.png</file>
+        <file>images/win.png</file>
     </qresource>
 </RCC>

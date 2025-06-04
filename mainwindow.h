@@ -18,6 +18,8 @@ public:
 private slots:
     void selectKyo();
     void selectIori();
+    void win();
+    void lose();
 
 private:
     ScenePlay *scene;

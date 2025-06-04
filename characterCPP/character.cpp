@@ -149,7 +149,7 @@ void Character::crouch(){
     if(!isJumping){
         isCrouching = true;
         changeAnimationState(AnimationState::CROUCH);
-        QTimer::singleShot(animations[AnimationState::CROUCH]->frameCount() * frameSpeed, [this](){
+        QTimer::singleShot(animations[AnimationState::CROUCH]->frameCount() * 300, [this](){
             isCrouching = false;
             changeAnimationState(AnimationState::IDLE);
         });

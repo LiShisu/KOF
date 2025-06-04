@@ -27,13 +27,15 @@ void ScenePlay::checkResult(){
         return;
 
     qDebug()<<"end!";
-    if (!player1->character->isAlive())
-        player1->healthBar->setHealth(0);
-    else {
-        player2->healthBar->setHealth(0);
-    }
     playTimer->stop();
     player1->endPlay();
     player2->endPlay();
-    //timer->stop();
+    if (!player1->character->isAlive()){
+        player1->healthBar->setHealth(0);
+        emit lose();
+    }else {
+        player2->healthBar->setHealth(0);
+        emit win();
+    }
+
 }

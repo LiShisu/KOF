@@ -13,6 +13,10 @@ public:
     void setPlayerCharacters(const QString &player1Name, const QString &player2Name);//QString map,
     void checkResult();
 
+signals:
+    void win();
+    void lose();
+
 private:
     QTimer* playTimer;
 

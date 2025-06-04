@@ -17,6 +17,9 @@ MainWindow::MainWindow(QWidget *parent)
     view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
     view->setFixedSize(902, 602);
 
+    connect(scene,&ScenePlay::win,this,&MainWindow::win);
+    connect(scene,&ScenePlay::lose,this,&MainWindow::lose);
+
     // 创建按钮和界面
     setupUI();
 }
@@ -59,4 +62,24 @@ void MainWindow::selectIori()
 {
     qDebug() << "选择了 Iori";
     scene->setPlayerCharacters("lori", "kyo");
+}
+
+void MainWindow::win(){
+    //scene->deleteLater();
+    //scene = nullptr;
+
+    view->setScene(new QGraphicsScene(0, 0, 900, 600)); // 设置场景尺寸
+    view->scene()->setBackgroundBrush(QPixmap(":/images/win.png"));
+    //view->scene()->setSceneRect(0,0,900,600);
+
+}
+
+void MainWindow::lose(){
+    //scene->deleteLater();
+    //scene = nullptr;
+
+    view->setScene(new QGraphicsScene(0, 0, 900, 600)); // 设置场景尺寸
+    view->scene()->setBackgroundBrush(QPixmap(":/images/lose.png"));
+    //view->scene()->setSceneRect(0,0,900,600);
+
 }

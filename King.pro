@@ -21,7 +21,8 @@ SOURCES += \
     playerCPP/user1.cpp \
     playerCPP/user2.cpp \
     sceneCPP/scene.cpp \
-    sceneCPP/sceneplay.cpp
+    sceneCPP/sceneplay.cpp \
+    sceneCPP/winScene.cpp
 
 HEADERS += \
     characterH/character.h \
@@ -36,7 +37,8 @@ HEADERS += \
     playerH/user1.h \
     playerH/user2.h \
     sceneH/scene.h \
-    sceneH/scenePlay.h
+    sceneH/scenePlay.h \
+    sceneH/winScene.h
 
 FORMS +=
 
