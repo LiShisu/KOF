@@ -52,11 +52,11 @@ void Character::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
         painter->drawPixmap(QRect(-10, -150, 80, 300), cur);
         break;
     case AnimationState::HURT:
+    case AnimationState::SPECIAL:
         painter->drawPixmap(QRect(-100, 0, 170, 150), cur);
         break;
     case AnimationState::PUNCH:
     case AnimationState::KICK:
-    case AnimationState::SPECIAL:
         painter->drawPixmap(QRect(-70, 0, 140, 150), cur);
         break;
     case AnimationState::DODGE:
@@ -118,7 +118,7 @@ void Character::moveBackward()
 
 void Character::dodge()
 {
-    if (isAttacking() || isDodging() || isHurt()) return;
+    if (isAttacking() || isDodging() || isHurt() || isJumping()) return;
     changeAnimationState(AnimationState::DODGE);
     startActionTimer(animations[AnimationState::DODGE]->frameCount() * frameSpeed);
 }
@@ -141,9 +141,9 @@ void Character::jump()
 
 void Character::crouch()
 {
-    if (isAttacking() || isDodging() || isHurt()) return;
+    if (isAttacking() || isDodging() || isHurt() || isJumping()) return;
     changeAnimationState(AnimationState::CROUCH);
-    startActionTimer(300); // 特殊处理的下蹲时间
+    startActionTimer(animations[AnimationState::CROUCH]->frameCount() * frameSpeed);
 }
 
 void Character::standUp()
@@ -153,21 +153,21 @@ void Character::standUp()
 
 void Character::punch()
 {
-    if (isAttacking() || isDodging() || isHurt()) return;
+    if (isAttacking() || isDodging() || isHurt() || isJumping()) return;
     changeAnimationState(AnimationState::PUNCH);
     startActionTimer(animations[AnimationState::PUNCH]->frameCount() * frameSpeed);
 }
 
 void Character::kick()
 {
-    if (isAttacking() || isDodging() || isHurt()) return;
+    if (isAttacking() || isDodging() || isHurt() || isJumping()) return;
     changeAnimationState(AnimationState::KICK);
     startActionTimer(animations[AnimationState::KICK]->frameCount() * frameSpeed);
 }
 
 void Character::special()
 {
-    if (isAttacking() || isDodging() || isHurt()) return;
+    if (isAttacking() || isDodging() || isHurt() || isJumping()) return;
     changeAnimationState(AnimationState::SPECIAL);
     startActionTimer(animations[AnimationState::SPECIAL]->frameCount() * frameSpeed);
 }
