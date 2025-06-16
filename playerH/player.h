@@ -40,6 +40,7 @@ public:
     void checkDirection();
     void setHealthBar(HealthBar* healthbar);
     void takeDamage(int dmg);
+    bool isMyKey(int key) const; // 检查按键是否属于该玩家
 
     virtual void endPlay();
 
@@ -54,7 +55,7 @@ protected:
     };
 
     QHash<int, KeyState> m_keyStates; // 存储按键状态
-    const int DOUBLE_PRESS_THRESHOLD = 300; // 两次按键最大间隔（300ms）
+    const int DOUBLE_PRESS_THRESHOLD = 1000; // 两次按键最大间隔
     int key_right, key_left, key_down, key_jump, key_kick, key_punch, key_dodge;
     bool m_keyDownPressed = false;
 

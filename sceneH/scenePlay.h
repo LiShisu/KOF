@@ -22,6 +22,10 @@ signals:
     void win();
     void lose();
 
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+
 private:
     QTimer* playTimer;
     QTimer* backgroundTimer;

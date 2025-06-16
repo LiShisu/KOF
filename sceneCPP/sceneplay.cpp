@@ -2,6 +2,7 @@
 #include "playerH/aiplayer.h"
 #include "playerH/user1.h"
 #include "playerH/user2.h"
+#include "qevent.h"
 
 
 //做代理工厂
@@ -16,6 +17,8 @@ ScenePlay::ScenePlay(QString mapName,QObject *parent) : Scene(parent){
     connect(playTimer, &QTimer::timeout, this, &QGraphicsScene::advance);
     connect(playTimer, &QTimer::timeout, this, &ScenePlay::checkResult);
     connect(backgroundTimer, &QTimer::timeout, this, &ScenePlay::mapMovie);
+
+    setFocus();
 }
 
 ScenePlay::~ScenePlay(){
@@ -66,7 +69,7 @@ void ScenePlay::setPlayer1(QString name){
 void ScenePlay::setPlayer2(QString name){
     delete player2;
     player2 = new User2(Player::selectCharacter(name));
-    player2->setPos(100, 400);
+    player2->setPos(800, 400);
     addItem(player2);
 
     auto healthBar2 = new HealthBar(player2->character->getHealth());
@@ -96,3 +99,20 @@ void ScenePlay::mapMovie(){
     setBackgroundBrush(temp);
 }
 
+void ScenePlay::keyPressEvent(QKeyEvent *event) {
+    if (player1 && player1->isMyKey(event->key())) {
+        player1->keyPressEvent(event);
+    }
+    if (player2 && player2->isMyKey(event->key())) {
+        player2->keyPressEvent(event);
+    }
+}
+
+void ScenePlay::keyReleaseEvent(QKeyEvent *event) {
+    if (player1 && player1->isMyKey(event->key())) {
+        player1->keyReleaseEvent(event);
+    }
+    if (player2 && player2->isMyKey(event->key())) {
+        player2->keyReleaseEvent(event);
+    }
+}

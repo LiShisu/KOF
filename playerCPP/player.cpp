@@ -25,7 +25,7 @@ Player::Player(Character* character, int key_right, int key_left, int key_down,
     m_keyStates.insert(key_dodge, KeyState());
 
     setFlag(QGraphicsItem::ItemIsFocusable);
-    setFocus();
+    //setFocus();
 }
 
 Player::Player(Character* character, QGraphicsItem *parent)
@@ -175,7 +175,7 @@ bool Player::collidesWithItem(const QGraphicsItem *other, Qt::ItemSelectionMode 
 }
 
 // 检查是否双击
-    bool Player::checkForDoublePress(int key, qint64 currentTime) {
+bool Player::checkForDoublePress(int key, qint64 currentTime) {
     if (!m_keyStates.contains(key)) return false;
 
     KeyState& state = m_keyStates[key];
@@ -266,4 +266,10 @@ void Player::doublePress(int key) {
 void Player::endPlay() {
     clearFocus();
     setFlag(QGraphicsItem::ItemIsFocusable, false);
+}
+
+bool Player::isMyKey(int key) const {
+    return key == key_right || key == key_left || key == key_down ||
+           key == key_jump || key == key_kick || key == key_punch ||
+           key == key_dodge;
 }
