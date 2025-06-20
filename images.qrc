@@ -29,8 +29,10 @@
         <file>images/win.png</file>
         <file>images/start.png</file>
         <file>images/startbutton.png</file>
-        <file>images/select.png</file>
         <file>images/kyoshow.png</file>
         <file>images/startbutton2.png</file>
+        <file>images/kyo.jpg</file>
+        <file>images/lori.jpg</file>
+        <file>images/select.png</file>
     </qresource>
 </RCC>

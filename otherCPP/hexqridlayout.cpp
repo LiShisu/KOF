@@ -82,8 +82,9 @@ void HexGridLayout::arrangeItems(QGraphicsScene *scene)
         if (it->x() % 2 == 1) {
             y += verticalSpacing / 2;
         }
-
-        Card *card = new Card(data.name, data.imagePath, m_hexSize);
+        QString imagePath=":/images/"+data.name.toLower()+".jpg";
+        Card *card = new Card(data.name, imagePath, m_hexSize);
+        qDebug()<<data.imagePath;
         card->setPos(350+x, 270+y);
         scene->addItem(card);
 /*
